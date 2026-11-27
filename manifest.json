@@ -1,9 +1,1 @@
-{
-  "id": "argument-library",
-  "name": "Argument Library",
-  "version": "1.0.0",
-  "minAppVersion": "1.15.1",
-  "description": "Browse 240 original academic writing patterns by section and purpose, preview them, and insert them into an editable note. Works offline.",
-  "author": "Argument Library contributors",
-  "isDesktopOnly": true
-}
+{"author":"Argument Library contributors","description":"Browse 240 original academic writing patterns by section and purpose, preview them, and insert them into an editable note. Works offline.","fundingUrl":"https://www.buymeacoffee.com/raiderj77t","id":"argument-library","isDesktopOnly":true,"minAppVersion":"1.15.1","name":"Argument Library","version":"1.0.1"}

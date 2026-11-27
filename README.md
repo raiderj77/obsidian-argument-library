@@ -56,7 +56,7 @@ The local release backlog consists of optional placeholder tab stops, a fill-in 
 
 ## Support
 
-Argument Library is free. If it saves you time, you can support its development through the funding link on this plugin's Obsidian community page.
+Argument Library is free. If it saves you time, you can support its development through the funding link on this plugin's Obsidian community page, or directly at [Buy Me a Coffee](https://www.buymeacoffee.com/raiderj77t).
 
 ## Provenance
 
