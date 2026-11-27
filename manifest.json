@@ -1,0 +1,9 @@
+{
+  "id": "argument-library",
+  "name": "Argument Library",
+  "version": "1.0.0",
+  "minAppVersion": "1.15.1",
+  "description": "Browse 240 original academic writing patterns by section and purpose, preview them, and insert them into an editable note. Works offline.",
+  "author": "Argument Library contributors",
+  "isDesktopOnly": true
+}

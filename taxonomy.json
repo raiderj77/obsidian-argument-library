@@ -1,0 +1,53 @@
+{
+  "sections": [
+    "Thesis and main-argument statements",
+    "Introduction starters",
+    "Body paragraph topic sentences",
+    "Body paragraph frameworks",
+    "Conclusions",
+    "Transitions"
+  ],
+  "purposes": [
+    "Context",
+    "Summarizing another view",
+    "Quotation or paraphrase",
+    "Stating a position",
+    "Agreement and extension",
+    "Disagreement",
+    "Concession and qualification",
+    "Evidence",
+    "Interpretation",
+    "Source synthesis",
+    "Objections and responses",
+    "Limitations",
+    "Significance",
+    "Connecting ideas"
+  ],
+  "groups": [
+    "Addition",
+    "Contrast",
+    "Example",
+    "Cause and effect",
+    "Concession",
+    "Emphasis",
+    "Sequence",
+    "Conclusion"
+  ],
+  "aliases": {
+    "Disagreement": [
+      "push back"
+    ],
+    "Concession and qualification": [
+      "agree but"
+    ],
+    "Interpretation": [
+      "explain evidence"
+    ],
+    "Source synthesis": [
+      "connect two sources"
+    ],
+    "Significance": [
+      "why it matters"
+    ]
+  }
+}
