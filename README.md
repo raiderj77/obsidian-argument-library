@@ -1,6 +1,15 @@
 # Argument Library
 
-Argument Library 1.0.0 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 240 bundled entries include sentence patterns, paragraph frameworks and transitions. Every entry has usage guidance. Selected previews also include an illustrative example.
+Argument Library 1.2.0 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 240 bundled entries include sentence patterns, paragraph frameworks and transitions. Every entry has usage guidance. Selected previews also include an illustrative example.
+
+New in 1.2.0: you can import your own reference documents and research papers (TXT, Markdown, Word .docx, and PDF with a text layer) into named libraries, and the same search box cross-references them while you write: matching passages from your own sources appear beside the bundled patterns, and inserting one names its source. See [Reference documents](#reference-documents-your-own-sources). Imported documents are your own materials: they are never gated by the subscription and are processed entirely on your device.
+
+The plugin is free with a starter library of 60 entries, 10 from each section, enough to write a full essay. A subscription unlocks all 240 entries and every new entry added while it is active; the library grows by at least 10 new entries every month. Locked entries stay visible by title and guidance, so you can see exactly what the full library contains before paying. Your personal entries are never gated. Free licenses are available for students, educators, contributors, reviewers and hardship cases; see [Free licenses (comp policy)](#free-licenses-comp-policy).
+
+Two disclosures, stated plainly:
+
+- **Payment is required for full access.** The starter library, search, favorites and the personal library are free. The remaining 180 bundled entries require the subscription described below.
+- **Network use.** The plugin works offline, with one exception: if you enter a license key, the plugin contacts Polar (api.polar.sh) once to activate the key, and re-checks it occasionally when you happen to be online. That is the only network call the plugin ever makes. There is no telemetry, no analytics and no other remote service. A failed or unreachable re-check never locks anything; only a definitive answer from Polar (subscription cancelled and ended, key refunded, revoked or expired) re-locks the paid entries, and the starter library and your personal entries are never affected.
 
 ## Install
 
@@ -8,7 +17,43 @@ Argument Library 1.0.0 is a local desktop Obsidian plugin for finding a writing 
 2. Under `plugins`, create `argument-library`. Extract the three files from `release/argument-library.zip` directly into it. Alternatively, copy the prepared `release/argument-library` folder into `plugins`.
 3. Reload Obsidian. In **Settings → Community plugins**, enable community plugins for this vault and enable **Argument Library**.
 
-The install directory must directly contain `main.js`, `manifest.json` and `styles.css`. The writing library is embedded in the JavaScript bundle. Opening the plugin requires no account or network connection.
+The install directory must directly contain `main.js`, `manifest.json` and `styles.css`. The writing library is embedded in the JavaScript bundle. Opening the plugin requires no account or network connection; the only network use is the optional license check described above.
+
+If you installed the free 1.0 release and update to 1.2.0 in place, nothing changes for you: installs carried over from 1.0 keep all 240 original entries unlocked permanently (the plugin recognises the 1.0 data file and marks the install as Legacy). Entries added in later releases are part of the paid unlock. The 1.0.1 release remains available as the last fully free version.
+
+## Unlock the full library
+
+Subscribe for $3 a month, or $30 a year (two months free). While you are subscribed you get the full library and every new entry as it is added, at least 10 new entries every month. Subscribers can also request entries by topic or assignment type, and requests go to the front of the writing queue.
+
+1. Subscribe through the checkout link in **Settings → Argument Library → License**, or on this project's page. Checkout and payment are handled by Polar, which emails you a license key.
+2. In Obsidian, open **Settings → Argument Library → License**, paste the key and select **Activate**.
+3. The plugin validates the key with Polar once and stores it on this device. The full library is unlocked from then on, including offline.
+
+One license covers one person on their own computers.
+
+Cancel anytime from your Polar customer page. No email to us, no phone call, no dark patterns. You keep full access until the end of the period you already paid for. After that, the subscription entries lock again; the free starter library and your personal entries always keep working. If a payment is refunded or charged back, the key stops unlocking at the next successful online check.
+
+One promise that makes renting fair: subscribe for 12 months in a row and the full library, exactly as it stands at that point, becomes yours permanently. Those entries stay unlocked even if you cancel afterwards. Only entries added after that date need an active subscription.
+
+An honest note on what a license is here: the library text ships inside the plugin bundle, as it must for the plugin to work offline, so the license is a normal speed bump for honest buyers, the standard arrangement for indie plugins. It is not a claim that the text cannot be extracted.
+
+## Free licenses (comp policy)
+
+Argument Library is free for the people who teach, learn, and build in the open.
+
+The full library is free, no payment and no catch, if you are:
+
+- A student using it for your own coursework.
+- A teacher, tutor, or writing center staffer using it with your students.
+- A contributor to this project: you reported a real bug, improved an entry, or helped test a release.
+- A reviewer or educator writing about the plugin honestly, good or bad.
+- Someone for whom the price is a genuine hardship right now. No proof, no forms, no explanation needed. Ask, and if we can, we will say yes.
+
+How to ask: email us or open a GitHub issue and say which group you are in, in one sentence. You will get a personal code that takes the price to $0 at checkout, and your license key arrives by email like any other order.
+
+Two honest rules. Codes are personal: please do not post yours publicly or hand it to a class list unless we set you up with a group code for that. And comp licenses are the same full subscription as paid ones, with the same new entries every month and the same 12-month ownership promise; the only difference is the price.
+
+Paid subscriptions from everyone else are what fund new entries and keep the plugin maintained. If you got a comp and later the library earns its keep for you, paying then, or tipping through the Buy Me a Coffee link, is welcome and never required.
 
 ## Write with the library
 
@@ -20,19 +65,37 @@ The preview shows the destination path. The sidebar follows the last editable Ma
 
 With a selection, **Insert after selection** preserves the passage. **Replace selection** explicitly replaces it. The plugin inserts the template body verbatim, including any line breaks or trailing space. The first declared placeholder is selected with its brackets. Type to replace it. With no placeholders, continue at the end. Obsidian’s usual undo and redo apply.
 
+## Reference documents (your own sources)
+
+The library panel doubles as a reference panel that sits beside your manuscript, so you can cross-reference your sources without switching away from your draft.
+
+**Import.** Drag and drop files onto the library panel, or use the **Import references** button and pick files. Supported formats, stated plainly:
+
+- **TXT and Markdown** (.txt, .md, .markdown): read directly.
+- **Word** (.docx): the document text is extracted locally.
+- **PDF** (.pdf, up to 20 MB): the file's text layer is extracted locally. This works for most text-based PDFs, including PDFs whose fonts use custom encodings. Scanned or image-only PDFs have no text layer, so there is nothing to import; the plugin says so instead of inventing content.
+
+Imported text is stored in the plugin's local data file on this device. Nothing is uploaded anywhere; this feature makes no network use at all. A document longer than about a million characters is imported in its first part only, and the panel notes that.
+
+**Libraries.** Imports land in a library named **My references**. In the sidebar panel you can add and rename libraries, move a document between libraries with its dropdown, and delete a document or a library (deleting a library moves its documents back to My references).
+
+**Search and insert.** The one search box now searches three collections at once: the bundled patterns, your personal templates, and your imported documents. Matches from your documents appear under **From your references** as passages, each labelled with its document and library. Select a passage to preview it, then **Insert** or **Replace selection** as usual. The inserted text is the passage followed by its source in parentheses, for example “(Source: My Paper — paper.docx)”, so a borrowed statement never loses its origin.
+
+**Never gated.** Imported documents and personal templates are yours. They import, search and insert identically whether or not you subscribe; the subscription only concerns the bundled library.
+
 ## Personal library and recovery
 
 Use **Customize** to copy a bundled template. Personal entries offer **Duplicate**, **Edit**, **Delete** and **Favorite**. A personal entry needs a title, section, at least one purpose, body and usage guidance. Enter aliases one per line. Declare placeholder tokens in first-occurrence order using `[token] | label | optional help`. A repeated token needs one definition. A transition can have none.
 
 Personal data lives in `<vault>/<configured settings directory>/plugins/argument-library/data.json`. The plugin serializes saves and keeps pending edits in memory after a failure. Retry in the editor or plugin settings, or export the pending work before closing Obsidian. An unrecognized stored schema locks changes and offers recovery. If the host cannot read the file itself, back up the file and repair it before reloading.
 
-In **Settings → Argument Library**, export the personal library or choose a JSON file to import. The export contains personal templates, favorite IDs and picker preferences, along with format and bundled-data versions. No editor snapshots are exported. Imports accept up to 2 MiB. Review additions, conflicts and unknown favorite IDs. Existing personal IDs are skipped unless you explicitly select replacement. Applying imports merges known favorites and adopts the imported preferences. Invalid imports leave stored data intact.
+In **Settings → Argument Library**, export the personal library or choose a JSON file to import. The export contains personal templates, favorite IDs and picker preferences, along with format and bundled-data versions. No editor snapshots are exported. Imports accept up to 2 MiB. Review additions, conflicts and unknown favorite IDs. Existing personal IDs are skipped unless you explicitly select replacement. Applying imports merges known favorites and adopts the imported preferences. Invalid imports leave stored data intact. Reference documents are not part of this export format: they are your source materials and stay in this device's data file.
 
 To uninstall, export personal work, disable the plugin, then remove its folder from the configured plugins directory. Removing that folder also removes its local personal data. To update, replace only the three installation files.
 
 ## Build and maintain
 
-Use npm with the supplied lockfile. Run `npm ci`, `npm test` and `npm run build`. Production runs TypeScript, bundles the source and creates the installation folder and ZIP. Packaging requires a `zip` executable. `npm run dev` watches and rebuilds the root JavaScript bundle. See VERIFICATION.md for desktop test setup and limitations.
+Use npm with the supplied lockfile. Run `npm ci`, `npm test` and `npm run build`. Production runs TypeScript, bundles the source and creates the installation folder and ZIP; the ZIP is written by the build script itself, so no system `zip` executable is needed. `npm run dev` watches and rebuilds the root JavaScript bundle. See VERIFICATION.md for desktop test setup and limitations.
 
 The provisional plugin ID is `argument-library`. Keep it stable across releases. The minimum supported version is 1.15.1, the desktop host exercised in the compatibility checks. Mobile is unverified and the manifest restricts installation to desktop.
 
@@ -40,7 +103,9 @@ The provisional plugin ID is `argument-library`. Keep it stable across releases.
 - `picker.ts` shares filtering, navigation, inert preview and actions across both surfaces.
 - `target.ts` captures the file, path, editor instance, document and selection and validates them before a single content transaction.
 - `core.ts`, `taxonomy.json` and `library.json` define validation, search, placeholder handling and the versioned collection.
-- `personal.ts` and `storage.ts` implement editing, serialized persistence and import preview. State schema 0 migrates by retaining personal records and favorites and initializing preferences. Unknown versions are preserved for recovery. New bundled versions must retain existing IDs.
+- `licensing.ts` holds the starter set membership, the lock rule, the Polar activation and re-check flow, and the 12-month rent-to-own vesting rule. Stored state also carries the vested entry ID list once vesting is earned; like the key and the Legacy marker, it is excluded from exports. `starter.json` lists the 60 starter entry IDs; `starter.mjs` regenerates it from `library.json` under the rule recorded in that file. The Polar organization ID and checkout URL are constants at the top of `licensing.ts`, set when the store opens.
+- `personal.ts` and `storage.ts` implement editing, serialized persistence and import preview. State schema 0 migrates by retaining personal records and favorites and initializing preferences. Unknown versions are preserved for recovery. New bundled versions must retain existing IDs. Stored state also carries the license key, the Legacy marker and the vested entry list; exports deliberately exclude all three, so an export can never leak a key or transfer grandfathered or vested status.
+- `references.ts` implements reference documents: local text extraction for TXT, Markdown, DOCX (zip/XML via the bundled fflate library) and PDF text layers (a small built-in extractor that follows each font's ToUnicode map), passage splitting, cross-reference search and library-group operations. It makes no network calls and its results are never passed through the license gate.
 
 The 0.1.1 recovery build retains the original 12-entry prototype and reconstructs missing entries and source from the build record. The collection and interface copy were written for this project. Ref-N-Write informed the browsing workflow, and They Say / I Say informed the broad writing purposes. Argument Library is independent of those products. The proposed release license for the original code and bundled writing is MIT. The Obsidian API declarations and esbuild use MIT. TypeScript uses Apache-2.0. The official sample plugin, consulted as a build reference, uses 0BSD. Obsidian supplies its runtime API. Compiled runtime code imports only that host API.
 
@@ -56,7 +121,7 @@ The local release backlog consists of optional placeholder tab stops, a fill-in 
 
 ## Support
 
-Argument Library is free. If it saves you time, you can support its development through the funding link on this plugin's Obsidian community page, or directly at [Buy Me a Coffee](https://www.buymeacoffee.com/raiderj77t).
+Argument Library is free with a starter library; the full library is a subscription ($3 a month or $30 a year), and free licenses cover students, educators, contributors, reviewers and hardship cases (see the comp policy above). If the library saves you time and you want to give extra, you can tip through the funding link on this plugin's Obsidian community page.
 
 ## Provenance
 

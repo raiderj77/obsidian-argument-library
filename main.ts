@@ -5,15 +5,53 @@ import {
   WorkspaceLeaf,
   Modal,
   Notice,
+  requestUrl,
 } from "obsidian";
 import data from "./library.json";
 import { clear, validate, type Entry } from "./core";
 import { Picker } from "./picker";
 import { capture, type Target } from "./target";
-import { Store } from "./storage";
+import { Store, isLegacyData, type LicenseState } from "./storage";
+import {
+  entryLocked,
+  validateKey,
+  settleRecheck,
+  vestingEarned,
+  POLAR_ORGANIZATION_ID,
+  type Access,
+  type Post,
+} from "./licensing";
 import { EditModal, LibrarySettings } from "./personal";
 import { taxonomy } from "./core";
+import {
+  DEFAULT_GROUP,
+  extractText,
+  normalizeGroups,
+  searchPassages,
+  titleOf,
+  deleteGroup as deleteRefGroup,
+  renameGroup as renameRefGroup,
+  type PassageHit,
+} from "./references";
 const TYPE = "argument-library-browser";
+// The only network call this plugin ever makes: license activation and the
+// occasional re-check against Polar, as disclosed in the README.
+const post: Post = async (url, body) => {
+  const r = await requestUrl({
+    url,
+    method: "POST",
+    contentType: "application/json",
+    body: JSON.stringify(body),
+    throw: false,
+  });
+  let json: any = null;
+  try {
+    json = r.json;
+  } catch {
+    json = null;
+  }
+  return { status: r.status, json };
+};
 class LibraryView extends ItemView {
   picker?: Picker;
   constructor(
@@ -38,6 +76,7 @@ class LibraryView extends ItemView {
       () => this.plugin.target,
       () => this.leaf.detach(),
       () => {},
+      true,
     );
   }
 }
@@ -69,8 +108,206 @@ export default class ArgumentLibrary extends Plugin {
   favorites() {
     return this.store.value.favorites;
   }
+  access(): Access {
+    const s = this.store.value;
+    return {
+      legacy: !!s.legacy,
+      license: s.license ?? undefined,
+      vested: s.vestedIds ? new Set(s.vestedIds) : undefined,
+    };
+  }
+  // When a granted license reaches 12 months from its first grant, the
+  // current bundle vests to this install permanently (rent-to-own, see
+  // README). The vested ID list is written once and survives cancellation.
+  private async maybeVest(license: LicenseState) {
+    const s = this.store.value;
+    if (s.vestedIds || s.legacy || !vestingEarned(license, new Date())) return;
+    await this.store.update({
+      ...s,
+      vestedIds: this.bundled.map((e) => e.id),
+      vestedAt: new Date().toISOString(),
+    });
+  }
+  locked(e: Entry) {
+    return entryLocked(e, this.access());
+  }
+  unlock() {
+    const setting = (this.app as any).setting;
+    setting?.open?.();
+    setting?.openTabById?.(this.manifest.id);
+  }
+  async activateLicense(key: string): Promise<string> {
+    const k = key.trim();
+    if (!k) return "Paste a license key first.";
+    if (this.store.locked)
+      return "Stored data needs recovery before a license can be saved.";
+    if (!POLAR_ORGANIZATION_ID)
+      return "Subscriptions are not open yet, so keys cannot be checked yet. The starter library and your personal entries keep working.";
+    const outcome = await validateKey(post, k, POLAR_ORGANIZATION_ID);
+    if (outcome.kind === "granted") {
+      const license: LicenseState = {
+        key: k,
+        activationId: outcome.activationId,
+        validatedAt: new Date().toISOString(),
+        expiresAt: outcome.expiresAt,
+        grantedAt: new Date().toISOString(),
+      };
+      await this.store.update({ ...this.store.value, license });
+      this.redraw();
+      return "Subscription active. The full library is unlocked on this device, and it works offline from here on.";
+    }
+    if (outcome.kind === "rejected")
+      return "That key was not accepted. Check it for typos; if you bought it and it still fails, contact support with your order email.";
+    return "Could not reach the license server. Check your connection and try again; nothing was changed.";
+  }
+  async recheckLicense(): Promise<string> {
+    const current = this.store.value.license;
+    if (!current) return "No license is stored on this device.";
+    if (!POLAR_ORGANIZATION_ID)
+      return "Subscriptions are not open yet, so there is nothing to check against yet. Your saved license stands.";
+    const outcome = await validateKey(
+      post,
+      current.key,
+      POLAR_ORGANIZATION_ID,
+      current.activationId,
+    );
+    if (outcome.kind === "granted") {
+      const next = settleRecheck(current, outcome, new Date().toISOString());
+      await this.store.update({ ...this.store.value, license: next ?? null });
+      if (next) await this.maybeVest(next);
+      this.redraw();
+      return "License checked just now: still valid.";
+    }
+    if (outcome.kind === "rejected") {
+      await this.store.update({ ...this.store.value, license: null });
+      this.redraw();
+      return "Polar reports this subscription license is no longer valid (cancelled, refunded, revoked or expired), so the full library entries are locked again. Any entries you own through 12-month vesting, the starter library and your personal entries are unaffected.";
+    }
+    return "Could not reach the license server. Your saved license keeps the full library unlocked; nothing was changed.";
+  }
+  async removeLicense(): Promise<void> {
+    await this.store.update({ ...this.store.value, license: null });
+    this.redraw();
+  }
+  private async backgroundRecheck() {
+    try {
+      const current = this.store.value.license;
+      if (!current || !POLAR_ORGANIZATION_ID || this.store.locked) return;
+      const last = current.validatedAt ? Date.parse(current.validatedAt) : 0;
+      if (Date.now() - last < 24 * 3600 * 1000) return;
+      const outcome = await validateKey(
+        post,
+        current.key,
+        POLAR_ORGANIZATION_ID,
+        current.activationId,
+      );
+      if (outcome.kind === "unreachable") return;
+      const next = settleRecheck(current, outcome, new Date().toISOString());
+      await this.store.update({ ...this.store.value, license: next ?? null });
+      if (next) await this.maybeVest(next);
+      this.redraw();
+      if (outcome.kind === "rejected")
+        new Notice(
+          "Argument Library: your license is no longer valid, so full library entries are locked again. The starter library and your personal entries still work.",
+        );
+    } catch {
+      // A failed background check must never disturb a writing session.
+    }
+  }
   entries() {
     return [...this.bundled, ...this.store.value.personal];
+  }
+  // Reference documents: the writer's own imported sources. They live in
+  // the same local data file, are processed entirely on this device, and
+  // are never gated by the subscription.
+  passages(query: string) {
+    return searchPassages(this.store.value.references, query);
+  }
+  passageText(hit: PassageHit) {
+    return hit.passage + "\n\n(Source: " + hit.title + " — " + hit.fileName + ")";
+  }
+  async importFiles(files: File[]) {
+    if (!this.mutable()) return;
+    const docs = [...this.store.value.references];
+    let added = 0;
+    for (const f of files) {
+      const r = extractText(f.name, new Uint8Array(await f.arrayBuffer()));
+      if (!r.ok) {
+        new Notice("Argument Library: " + r.error);
+        continue;
+      }
+      docs.push({
+        id: "ref:" + crypto.randomUUID(),
+        title: titleOf(f.name),
+        fileName: f.name,
+        group: DEFAULT_GROUP,
+        text: r.text,
+        ...(r.truncated ? { truncated: true as const } : {}),
+      });
+      added++;
+    }
+    if (added) {
+      await this.store.update({ ...this.store.value, references: docs });
+      new Notice(
+        "Imported " +
+          added +
+          " reference document" +
+          (added === 1 ? "" : "s") +
+          ". Type in the search box to cross-reference them while you write.",
+      );
+    }
+  }
+  refDocs() {
+    return this.store.value.references;
+  }
+  refGroups() {
+    return this.store.value.refGroups;
+  }
+  createGroup(name: string) {
+    if (!this.mutable()) return;
+    const s = this.store.value;
+    void this.store.update({
+      ...s,
+      refGroups: normalizeGroups([...s.refGroups, name.trim()], s.references),
+    });
+  }
+  renameGroup(oldName: string, newName: string) {
+    if (!this.mutable()) return;
+    const s = this.store.value;
+    const r = renameRefGroup(s.references, s.refGroups, oldName, newName);
+    if (r.docs === s.references && r.groups === s.refGroups) return;
+    void this.store.update({
+      ...s,
+      references: r.docs,
+      refGroups: normalizeGroups(r.groups, r.docs),
+    });
+  }
+  deleteGroup(name: string) {
+    if (!this.mutable()) return;
+    const s = this.store.value;
+    const r = deleteRefGroup(s.references, s.refGroups, name);
+    if (r.groups === s.refGroups) return;
+    void this.store.update({
+      ...s,
+      references: r.docs,
+      refGroups: normalizeGroups(r.groups, r.docs),
+    });
+  }
+  deleteDoc(id: string) {
+    if (!this.mutable()) return;
+    const s = this.store.value;
+    void this.store.update({
+      ...s,
+      references: s.references.filter((d) => d.id !== id),
+    });
+  }
+  moveDoc(id: string, group: string) {
+    if (!this.mutable()) return;
+    const s = this.store.value;
+    void this.store.update({
+      ...s,
+      references: s.references.map((d) => (d.id === id ? { ...d, group } : d)),
+    });
   }
   changed() {
     if (!this.store.locked)
@@ -117,13 +354,24 @@ export default class ArgumentLibrary extends Plugin {
     });
   }
   async onload() {
+    let raw: unknown = null;
+    let legacyInstall = false;
     try {
-      this.store.load(await this.loadData());
+      raw = await this.loadData();
+      legacyInstall = isLegacyData(raw);
+      this.store.load(raw);
     } catch (err) {
       this.store.locked = true;
       this.store.error = String(err);
       new Notice("Cannot read personal library. Original data is preserved.");
     }
+    if (legacyInstall && !this.store.locked && !this.store.value.legacy) {
+      // Install carried over from the free 1.0 line: it already holds the
+      // full library, so it keeps all 240 original entries, permanently.
+      this.store.value.legacy = true;
+      void this.store.flush();
+    }
+    void this.backgroundRecheck();
     Object.assign(this.filter, this.store.value.preferences);
     this.librarySettings = new LibrarySettings(this);
     this.addSettingTab(this.librarySettings);

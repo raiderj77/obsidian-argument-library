@@ -17,7 +17,7 @@ const check=async phase=>{
  const trust=[...document.querySelectorAll('button')].find(b=>b.textContent==='Trust author and enable plugins');if(trust){trust.click();await wait(1700)}
  await app.setting.close();window.focus();await wait(300);
  const id='argument-library',w=app.workspace; if(!app.plugins.plugins[id])await app.plugins.enablePluginAndSave(id);
- const p=app.plugins.plugins[id];must(p?.manifest.version==='1.0.0','plugin load/version');
+ const p=app.plugins.plugins[id];must(p?.manifest.version==='1.1.0','plugin load/version');
  if(phase==='check'){const saved=p.entries().find(e=>e.title==='Air persistence fixture');must(saved&&p.favorites().includes(saved.id),'restart persistence');return {restart:true,id:saved.id}}
  const first=w.getLeaf(false),other=w.getLeaf('split');await other.openFile(app.vault.getAbstractFileByPath('Second.md'));
  const open=async(leaf,path,source)=>{await leaf.setViewState({type:'markdown',state:{file:path,mode:'source',source},active:true});w.setActiveLeaf(leaf,{focus:true});leaf.view.editor.focus();await wait(180);return leaf.view.editor};

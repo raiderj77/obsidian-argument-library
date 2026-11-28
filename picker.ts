@@ -7,7 +7,8 @@ import {
   type Entry,
   type Filter,
 } from "./core";
-import { problem, insert, type Target } from "./target";
+import { problem, insert, insertText, type Target } from "./target";
+import { DEFAULT_GROUP, type PassageHit, type RefDoc } from "./references";
 export interface Host {
   app: App;
   entries(): Entry[];
@@ -15,8 +16,20 @@ export interface Host {
   favorite(e: Entry): void;
   edit(e: Entry, copy: boolean): void;
   remove(e: Entry): void;
+  locked(e: Entry): boolean;
+  unlock(): void;
   filter: Filter;
   changed(): void;
+  passages(query: string): PassageHit[];
+  passageText(hit: PassageHit): string;
+  importFiles(files: File[]): void;
+  refDocs(): RefDoc[];
+  refGroups(): string[];
+  createGroup(name: string): void;
+  renameGroup(oldName: string, newName: string): void;
+  deleteGroup(name: string): void;
+  deleteDoc(id: string): void;
+  moveDoc(id: string, group: string): void;
 }
 export class Picker {
   idx = 0;
@@ -29,6 +42,7 @@ export class Picker {
     target: () => Target,
     dismiss: () => void,
     afterInsert: () => void,
+    manage = false,
   ) {
     root.empty();
     root.addClass("argument-library");
@@ -41,8 +55,11 @@ export class Picker {
       },
     });
     input.value = filter.query;
+    let selectedPassage: PassageHit | null = null;
+    const passageKey = (h: PassageHit) => h.docId + ":" + h.index;
     const update = () => {
       this.idx = 0;
+      selectedPassage = null;
       this.refresh();
       host.changed();
     };
@@ -80,15 +97,58 @@ export class Picker {
       Object.assign(filter, clear());
       update();
     });
+    // Reference import: a file picker button plus drag-and-drop of files
+    // from the operating system onto the panel (Ref-N-Write style). Only
+    // OS file drags carry the "Files" type; Obsidian's internal drags do
+    // not, so they pass through untouched.
+    const importRow = root.createDiv("actions");
+    const fileInput = root.createEl("input", {
+      cls: "al-hidden",
+      attr: {
+        type: "file",
+        accept: ".txt,.md,.markdown,.docx,.pdf",
+        multiple: "",
+        "aria-label": "Import reference documents",
+      },
+    });
+    action(importRow, "Import references", () => fileInput.click());
+    fileInput.onchange = () => {
+      if (fileInput.files?.length) host.importFiles([...fileInput.files]);
+      fileInput.value = "";
+    };
+    root.addEventListener("dragover", (ev) => {
+      if (ev.dataTransfer?.types.includes("Files")) {
+        ev.preventDefault();
+        root.addClass("al-drop-active");
+      }
+    });
+    root.addEventListener("dragleave", () => root.removeClass("al-drop-active"));
+    root.addEventListener("drop", (ev) => {
+      if (ev.dataTransfer?.types.includes("Files")) {
+        ev.preventDefault();
+        root.removeClass("al-drop-active");
+        if (ev.dataTransfer.files.length) host.importFiles([...ev.dataTransfer.files]);
+      }
+    });
     const list = root.createDiv("al-results"),
-      preview = root.createDiv();
+      passagesEl = root.createDiv("al-passages"),
+      preview = root.createDiv(),
+      manageEl = manage ? root.createDiv("al-manage") : null;
     let status: HTMLElement,
       primary: HTMLButtonElement,
-      replace: HTMLButtonElement;
+      replace: HTMLButtonElement,
+      selectedLocked = false;
     const commit = (replacing: boolean) => {
       const e = this.matches[this.idx],
         t = target();
-      if (!e || problem(host.app, t)) return;
+      if (!e) return;
+      if (host.locked(e)) {
+        new Notice(
+          "This entry is part of the full library. Unlock it under Settings → Argument Library → License.",
+        );
+        return;
+      }
+      if (problem(host.app, t)) return;
       afterInsert();
       try {
         insert(host.app, t, e, replacing);
@@ -96,8 +156,28 @@ export class Picker {
         new Notice(String(err));
       }
     };
+    const commitPassage = (replacing: boolean) => {
+      const hit = selectedPassage,
+        t = target();
+      if (!hit) return;
+      const reason = problem(host.app, t);
+      if (reason) {
+        new Notice(reason);
+        return;
+      }
+      afterInsert();
+      try {
+        const text = host.passageText(hit);
+        const offset = insertText(host.app, t, text, replacing);
+        const ed = t!.editor,
+          end = ed.offsetToPos(offset + text.length);
+        ed.setSelection(end, end);
+      } catch (err) {
+        new Notice(String(err));
+      }
+    };
     this.status = () => {
-      if (!primary) return;
+      if (!primary || selectedLocked || selectedPassage) return;
       const t = target(),
         reason = problem(host.app, t),
         selected = t && JSON.stringify(t.from) !== JSON.stringify(t.to);
@@ -120,14 +200,127 @@ export class Picker {
       preview.empty();
       this.matches.forEach((e, i) => {
         if(grouped&&(!i||this.matches[i-1].group!==e.group))list.createEl("strong",{text:e.group||"Other transitions"});
-        const b = action(list, e.title, () => {
+        const b = action(list, host.locked(e) ? e.title + " (locked)" : e.title, () => {
           this.idx = i;
+          selectedPassage = null;
           this.refresh();
           (list.querySelectorAll('button')[i] as HTMLElement)?.focus();
         });
         b.setAttr("aria-pressed", String(i === this.idx));
         b.tabIndex = i === this.idx ? 0 : -1;
       });
+      // Passage results from the writer's own reference documents. They
+      // are never locked: imported material belongs to the user.
+      const hits = filter.query.trim() ? host.passages(filter.query) : [];
+      passagesEl.empty();
+      if (hits.length) {
+        passagesEl.createEl("strong", { text: "From your references" });
+        const plist = passagesEl.createDiv("al-results");
+        for (const hit of hits) {
+          const label =
+            hit.title +
+            " — " +
+            (hit.passage.length > 90 ? hit.passage.slice(0, 90) + "…" : hit.passage);
+          const b = action(plist, label, () => {
+            selectedPassage = hit;
+            this.refresh();
+          });
+          b.setAttr(
+            "aria-pressed",
+            String(!!selectedPassage && passageKey(selectedPassage) === passageKey(hit)),
+          );
+        }
+      }
+      if (
+        selectedPassage &&
+        !hits.some((h) => passageKey(h) === passageKey(selectedPassage!))
+      )
+        selectedPassage = null;
+      const renderManage = () => {
+        if (!manageEl) return;
+        manageEl.empty();
+        const docs = host.refDocs(),
+          groups = host.refGroups();
+        manageEl.createEl("strong", { text: "Reference libraries" });
+        const grow = manageEl.createDiv("actions");
+        const ginput = grow.createEl("input", {
+          attr: { type: "text", placeholder: "New library name", "aria-label": "New library name" },
+        });
+        action(grow, "Add library", () => {
+          const name = ginput.value.trim();
+          if (name) host.createGroup(name);
+        });
+        for (const g of groups) {
+          const inGroup = docs.filter((d) => d.group === g);
+          const head = manageEl.createDiv("al-ref-group");
+          head.createEl("strong", { text: g + " (" + inGroup.length + ")" });
+          const rinput = head.createEl("input", {
+            attr: { type: "text", "aria-label": "Rename library " + g },
+          });
+          rinput.value = g;
+          action(head, "Rename", () => host.renameGroup(g, rinput.value));
+          if (g !== DEFAULT_GROUP)
+            action(head, "Delete library", () => {
+              if (
+                confirm(
+                  'Delete the library "' +
+                    g +
+                    '"? Its documents move to ' +
+                    DEFAULT_GROUP +
+                    ".",
+                )
+              )
+                host.deleteGroup(g);
+            });
+          for (const d of inGroup) {
+            const docRow = manageEl.createDiv("al-ref-doc");
+            docRow.createEl("span", {
+              text: d.title + " (" + d.fileName + ")" + (d.truncated ? " — first part only, file was very long" : ""),
+            });
+            const sel = docRow.createEl("select", {
+              attr: { "aria-label": "Library for " + d.title },
+            });
+            for (const gg of groups) sel.createEl("option", { text: gg, value: gg });
+            sel.value = d.group;
+            sel.onchange = () => host.moveDoc(d.id, sel.value);
+            action(docRow, "Delete", () => {
+              if (confirm("Delete " + d.title + " from your references?"))
+                host.deleteDoc(d.id);
+            });
+          }
+        }
+        if (!docs.length)
+          manageEl.createEl("p", {
+            text: "No reference documents yet. Drop PDF, Word, TXT or Markdown files on this panel, or use Import references. Supported: .txt, .md, .docx, .pdf (text layer).",
+          });
+      };
+      if (selectedPassage) {
+        const hit = selectedPassage;
+        preview.createEl("h3", { text: hit.title });
+        preview.createEl("p", {
+          text: ["From your references", hit.group, hit.fileName].filter(Boolean).join(" · "),
+        });
+        const pre = preview.createEl("pre");
+        pre.setText(hit.passage);
+        preview.createEl("p", {
+          text: "Inserting adds the passage with its source named after it.",
+        });
+        const buttons = preview.createDiv("actions");
+        const t = target(),
+          reason = problem(host.app, t),
+          hasSelection = !!t && JSON.stringify(t.from) !== JSON.stringify(t.to);
+        const ins = action(buttons, hasSelection ? "Insert after selection" : "Insert", () =>
+          commitPassage(false),
+        );
+        ins.disabled = !!reason;
+        if (hasSelection) {
+          const rep = action(buttons, "Replace selection", () => commitPassage(true));
+          rep.disabled = !!reason;
+        }
+        if (reason) preview.createEl("p", { text: reason });
+        renderManage();
+        return;
+      }
       const e = this.matches[this.idx];
       if (!e) {
         preview.setText(
@@ -135,27 +328,40 @@ export class Picker {
             ? "No matching templates. Clear filters to browse all entries."
             : "The library is empty.",
         );
+        renderManage();
         return;
       }
       preview.createEl("h3", { text: e.title });
       preview.createEl("p", {
         text: [e.section, e.group, ...e.purposes].filter(Boolean).join(" · "),
       });
-      const pre = preview.createEl("pre");
-      let end = 0;
-      for (const p of tokens(e)) {
-        pre.appendText(e.body.slice(end, p.at));
-        pre.createEl("mark", { text: p.token });
-        end = p.at + p.token.length;
+      selectedLocked = host.locked(e);
+      if (selectedLocked) {
+        preview.createEl("p", {
+          cls: "al-locked-note",
+          text: "Full library entry. This free install shows the title and guidance; the template itself unlocks with a subscription. Free licenses are available for students, educators, contributors and hardship cases; see the License section in this plugin's settings.",
+        });
+      } else {
+        const pre = preview.createEl("pre");
+        let end = 0;
+        for (const p of tokens(e)) {
+          pre.appendText(e.body.slice(end, p.at));
+          pre.createEl("mark", { text: p.token });
+          end = p.at + p.token.length;
+        }
+        pre.appendText(e.body.slice(end));
       }
-      pre.appendText(e.body.slice(end));
       preview.createEl("strong", { text: "When to use" });
       preview.createEl("p", { text: e.guidance });
-      if(e.example){preview.createEl("strong",{text:"Illustrative example"});preview.createEl("p",{text:e.example})}
+      if(!selectedLocked&&e.example){preview.createEl("strong",{text:"Illustrative example"});preview.createEl("p",{text:e.example})}
       status = preview.createEl("p", { attr: { "aria-live": "polite" } });
       const buttons = preview.createDiv("actions");
-      primary = action(buttons, "Insert", () => commit(false));
-      replace = action(buttons, "Replace selection", () => commit(true));
+      if (selectedLocked) {
+        action(buttons, "Unlock the full library", () => host.unlock());
+      } else {
+        primary = action(buttons, "Insert", () => commit(false));
+        replace = action(buttons, "Replace selection", () => commit(true));
+      }
       action(
         buttons,
         host.favorites().includes(e.id) ? "Unfavorite" : "Favorite",
@@ -164,13 +370,16 @@ export class Picker {
           this.refresh();
         },
       );
-      action(buttons, e.origin === "bundled" ? "Customize" : "Duplicate", () =>
-        host.edit(e, true),
-      );
-      if (e.origin === "personal") {
-        action(buttons, "Edit", () => host.edit(e, false));
-        action(buttons, "Delete", () => host.remove(e));
+      if (!selectedLocked) {
+        action(buttons, e.origin === "bundled" ? "Customize" : "Duplicate", () =>
+          host.edit(e, true),
+        );
+        if (e.origin === "personal") {
+          action(buttons, "Edit", () => host.edit(e, false));
+          action(buttons, "Delete", () => host.remove(e));
+        }
       }
+      renderManage();
       this.status();if(focused)list.querySelectorAll("button")[this.idx]?.focus();
     };
     root.onkeydown = (ev) => {

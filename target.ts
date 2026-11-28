@@ -13,11 +13,16 @@ export function problem(app:App,t:Target){
  if(t.editor.getValue()!==t.value||JSON.stringify(t.editor.listSelections())!==t.selections)return 'The text or selection changed. Place the cursor again.';
  return '';
 }
-export function insert(app:App,t:Target,e:Entry,replace:boolean){
+export function insertText(app:App,t:Target,text:string,replace:boolean){
  const reason=problem(app,t);if(reason||!t)throw Error(reason);
  const ed=t.editor,start=replace?t.from:t.to,offset=ed.posToOffset(start);
- ed.transaction({changes:[{from:start,to:t.to,text:e.body}]},'argument-library');
- const first=tokens(e)[0],at=offset+(first?.at??e.body.length);
+ ed.transaction({changes:[{from:start,to:t.to,text}]},'argument-library');
  app.workspace.setActiveLeaf(t.view.leaf,{focus:true});
- ed.focus();ed.setSelection(ed.offsetToPos(at),ed.offsetToPos(at+(first?.token.length??0)));
+ ed.focus();
+ return offset;
+}
+export function insert(app:App,t:Target,e:Entry,replace:boolean){
+ const offset=insertText(app,t,e.body,replace);
+ const ed=t!.editor,first=tokens(e)[0],at=offset+(first?.at??e.body.length);
+ ed.setSelection(ed.offsetToPos(at),ed.offsetToPos(at+(first?.token.length??0)));
 }

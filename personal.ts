@@ -2,6 +2,7 @@ import { App, Modal, Notice, PluginSettingTab, Setting } from "obsidian";
 import type PluginMain from "./main";
 import { taxonomy, validate, type Entry } from "./core";
 import { exportData, planImport, limit, initial } from "./storage";
+import { maskKey, CHECKOUT_URL, COMP_POLICY_URL } from "./licensing";
 export function download(name: string, text: string) {
   const url = URL.createObjectURL(
     new Blob([text], { type: "application/json" }),
@@ -118,6 +119,7 @@ export class EditModal extends Modal {
   }
 }
 export class LibrarySettings extends PluginSettingTab {
+  note = "";
   constructor(private p: PluginMain) {
     super(p.app, p);
   }
@@ -143,6 +145,90 @@ export class LibrarySettings extends PluginSettingTab {
           this.display();
         }),
       );
+    root.createEl("h3", { text: "License" });
+    if (this.note) {
+      root.createEl("p", { text: this.note, attr: { role: "status" } });
+      this.note = "";
+    }
+    if (s.value.vestedIds && !s.value.legacy) {
+      root.createEl("p", {
+        text: "You own part of this library: after 12 months subscribed, the entries in the library at that point became yours permanently and stay unlocked even without a subscription. Entries added after that date are the only ones a subscription unlocks.",
+      });
+    }
+    if (s.value.legacy) {
+      root.createEl("p", {
+        text: "Legacy install: this copy was carried over from the free 1.0 release, so the full original library (all 240 entries) is unlocked here permanently, no key needed. Entries added in later releases are part of the paid unlock.",
+      });
+    } else if (s.value.license) {
+      const lic = s.value.license;
+      root.createEl("p", {
+        text:
+          "Full library unlocked on your subscription. License key " +
+          maskKey(lic.key) +
+          (lic.expiresAt
+            ? ", current period runs through " + lic.expiresAt.slice(0, 10) + "."
+            : ".") +
+          (lic.validatedAt
+            ? " Last checked " + lic.validatedAt.slice(0, 10) + "."
+            : ""),
+      });
+      new Setting(root)
+        .setName("License actions")
+        .addButton((b) =>
+          b.setButtonText("Re-check license").onClick(async () => {
+            this.note = await this.p.recheckLicense();
+            this.display();
+          }),
+        )
+        .addButton((b) =>
+          b.setButtonText("Remove license").onClick(async () => {
+            await this.p.removeLicense();
+            this.note =
+              "License removed from this device. The starter library and your personal entries still work.";
+            this.display();
+          }),
+        );
+    } else {
+      root.createEl("p", {
+        text: "This install runs the free starter library: 60 of the 240 entries, 10 per section, enough to write a full essay. Your personal entries are never gated. A subscription ($3 a month or $30 a year) unlocks all 240 entries plus at least 10 new entries every month, and one license covers your own computers. Subscribe for 12 months in a row and the library as it stands then becomes yours permanently, even if you cancel afterwards.",
+      });
+      let keyInput: HTMLInputElement;
+      new Setting(root)
+        .setName("License key")
+        .setDesc(
+          "Subscribed? Paste the key from your order email. It is checked once against Polar (the only network call this plugin makes), then stored on this device; the library works offline after that.",
+        )
+        .addText((t) => {
+          t.setPlaceholder("Paste license key");
+          keyInput = t.inputEl;
+        })
+        .addButton((b) =>
+          b.setButtonText("Activate").onClick(async () => {
+            this.note = await this.p.activateLicense(keyInput.value);
+            this.display();
+          }),
+        );
+      if (CHECKOUT_URL)
+        new Setting(root)
+          .setName("Subscribe")
+          .addButton((b) =>
+            b.setButtonText("Open the checkout").onClick(() => {
+              window.open(CHECKOUT_URL);
+            }),
+          );
+      else
+        root.createEl("p", {
+          text: "Subscriptions are not open yet. When they open, the checkout link will appear here and on the project page.",
+        });
+      const comp = root.createEl("p");
+      comp.appendText(
+        "Free licenses: students, educators and writing centers, contributors, reviewers, and anyone for whom the price is a genuine hardship can get the full library free. ",
+      );
+      comp.createEl("a", {
+        text: "Read the free license policy",
+        href: COMP_POLICY_URL,
+      });
+    }
     const file = root
       .createEl("label", {
         text: "Import personal library (JSON, maximum 2 MiB)",
