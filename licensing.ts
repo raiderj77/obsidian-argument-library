@@ -1,4 +1,5 @@
 import starter from './starter.json';
+import additions from './additions.json';
 import type {Entry} from './core';
 import type {LicenseState} from './storage';
 
@@ -14,10 +15,17 @@ const API='https://api.polar.sh/v1/customer-portal/license-keys';
 
 export interface Access {legacy:boolean;license?:LicenseState;vested?:ReadonlySet<string>}
 export const starterIds=new Set<string>(starter.ids);
+// Entry IDs added to the bundled library after the original 240 shipped.
+// A Legacy install keeps the library it already had (the original entries)
+// permanently; additions were never part of that library, so they join the
+// subscription unlock like any other non-starter entry.
+export const additionIds=new Set<string>(additions.ids);
 export const fullAccess=(a:Access)=>a.legacy||!!a.license;
 export function entryLocked(e:Entry,a:Access){
- if(e.origin!=='bundled'||fullAccess(a))return false;
+ if(e.origin!=='bundled')return false;
+ if(a.license)return false;
  if(a.vested?.has(e.id))return false;
+ if(a.legacy&&!additionIds.has(e.id))return false;
  return !starterIds.has(e.id);
 }
 // Rent-to-own vesting: 12 months after the first grant, the library as it

@@ -6814,6 +6814,1489 @@
    "guidance": "Signals the position the argument settles on.",
    "origin": "bundled",
    "group": "Conclusion"
+  },
+  {
+   "id": "bundled:expansion-thesis-01",
+   "title": "Agreement with a condition",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Agreement and extension",
+    "Stating a position",
+    "Concession and qualification"
+   ],
+   "aliases": [
+    "agreement with a condition"
+   ],
+   "body": "I agree with [source] that [their claim] [citation], but only on one condition: that [condition]. With that condition in place, [your claim].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[their claim]",
+     "label": "their claim"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[condition]",
+     "label": "condition"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Agree in a way that changes what the agreement commits you to.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-02",
+   "title": "The strongest opposing case",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Objections and responses",
+    "Stating a position",
+    "Summarizing another view"
+   ],
+   "aliases": [
+    "the strongest opposing case"
+   ],
+   "body": "The strongest case for [opposing position] rests on [their best evidence]. It still cannot explain [gap]. This essay argues that [your claim] explains both.",
+   "placeholders": [
+    {
+     "token": "[opposing position]",
+     "label": "opposing position"
+    },
+    {
+     "token": "[their best evidence]",
+     "label": "their best evidence"
+    },
+    {
+     "token": "[gap]",
+     "label": "gap"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Build your thesis against the opposing case at full strength, not at its weakest.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-03",
+   "title": "A verdict between sources",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Source synthesis",
+    "Stating a position",
+    "Disagreement"
+   ],
+   "aliases": [
+    "a verdict between sources"
+   ],
+   "body": "[source A] and [source B] agree that [shared ground]. Where they part, over [disputed point], this essay sides with [favoured source], because [reason].",
+   "placeholders": [
+    {
+     "token": "[source A]",
+     "label": "source A"
+    },
+    {
+     "token": "[source B]",
+     "label": "source B"
+    },
+    {
+     "token": "[shared ground]",
+     "label": "shared ground"
+    },
+    {
+     "token": "[disputed point]",
+     "label": "disputed point"
+    },
+    {
+     "token": "[favoured source]",
+     "label": "favoured source"
+    },
+    {
+     "token": "[reason]",
+     "label": "reason"
+    }
+   ],
+   "guidance": "Use when two sources agree on the ground and differ on one point you can judge.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-04",
+   "title": "Grant and hold",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Concession and qualification",
+    "Stating a position",
+    "Objections and responses"
+   ],
+   "aliases": [
+    "grant and hold"
+   ],
+   "body": "Even granting [opposing view] its best point, that [their point], [your claim] remains the better account of [issue], because [reason].",
+   "placeholders": [
+    {
+     "token": "[opposing view]",
+     "label": "opposing view"
+    },
+    {
+     "token": "[their point]",
+     "label": "their point"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    },
+    {
+     "token": "[issue]",
+     "label": "issue"
+    },
+    {
+     "token": "[reason]",
+     "label": "reason"
+    }
+   ],
+   "guidance": "Concede the point in the thesis itself, so the reader sees the claim does not depend on denying it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-05",
+   "title": "A phrase under dispute",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Interpretation",
+    "Stating a position"
+   ],
+   "aliases": [
+    "a phrase under dispute"
+   ],
+   "body": "When [source] describes [subject] as “[quoted phrase]” [citation], the phrase smuggles in [hidden assumption]. This essay argues that [your claim].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[subject]",
+     "label": "subject"
+    },
+    {
+     "token": "[quoted phrase]",
+     "label": "quoted phrase"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[hidden assumption]",
+     "label": "hidden assumption"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Use when a familiar phrase does quiet argumentative work you want to expose.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-06",
+   "title": "Answering the sceptical reader",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Objections and responses",
+    "Stating a position"
+   ],
+   "aliases": [
+    "answering the sceptical reader"
+   ],
+   "body": "A sceptical reader may doubt that [your claim], pointing to [apparent counter-evidence]. This essay answers the doubt directly: [your response in brief].",
+   "placeholders": [
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    },
+    {
+     "token": "[apparent counter-evidence]",
+     "label": "apparent counter-evidence"
+    },
+    {
+     "token": "[your response in brief]",
+     "label": "your response in brief"
+    }
+   ],
+   "guidance": "Name the doubt your reader is most likely to bring, and promise the answer up front.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-07",
+   "title": "The neglected question",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Context",
+    "Stating a position",
+    "Significance"
+   ],
+   "aliases": [
+    "the neglected question"
+   ],
+   "body": "The debate over [issue] has settled into [familiar terms]. The neglected question is [neglected question]. Answering it shows that [your claim].",
+   "placeholders": [
+    {
+     "token": "[issue]",
+     "label": "issue"
+    },
+    {
+     "token": "[familiar terms]",
+     "label": "familiar terms"
+    },
+    {
+     "token": "[neglected question]",
+     "label": "neglected question"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Use when both sides of a debate share a blind spot your essay can occupy.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-thesis-08",
+   "title": "A fair hearing first",
+   "section": "Thesis and main-argument statements",
+   "purposes": [
+    "Summarizing another view",
+    "Stating a position",
+    "Objections and responses"
+   ],
+   "aliases": [
+    "a fair hearing first"
+   ],
+   "body": "This essay first states the case for [opposing position] as fairly as it can, and only then argues that [your claim].",
+   "placeholders": [
+    {
+     "token": "[opposing position]",
+     "label": "opposing position"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Signal that the opposing case will be heard before it is answered; the fairness itself builds credibility.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-01",
+   "title": "The standard view, set up to be tested",
+   "section": "Introduction starters",
+   "purposes": [
+    "Context",
+    "Summarizing another view"
+   ],
+   "aliases": [
+    "the standard view, set up to be tested"
+   ],
+   "body": "The standard account of [topic] runs as follows: [standard view]. It is a tidy account, and this essay tests whether it survives [test or evidence].",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    },
+    {
+     "token": "[standard view]",
+     "label": "standard view"
+    },
+    {
+     "token": "[test or evidence]",
+     "label": "test or evidence"
+    }
+   ],
+   "guidance": "Present the received view in its own terms before you put pressure on it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-02",
+   "title": "The other side, in full first",
+   "section": "Introduction starters",
+   "purposes": [
+    "Summarizing another view",
+    "Context"
+   ],
+   "aliases": [
+    "the other side, in full first"
+   ],
+   "body": "Before I give my own view, the case for [opposing position] deserves to be heard whole: [their reasoning]. Only against that case does my argument make sense.",
+   "placeholders": [
+    {
+     "token": "[opposing position]",
+     "label": "opposing position"
+    },
+    {
+     "token": "[their reasoning]",
+     "label": "their reasoning"
+    }
+   ],
+   "guidance": "Use to open with the opposing argument when your essay is structured as a reply.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-03",
+   "title": "An objection at the door",
+   "section": "Introduction starters",
+   "purposes": [
+    "Objections and responses",
+    "Context"
+   ],
+   "aliases": [
+    "an objection at the door"
+   ],
+   "body": "An obvious objection arises at once: [objection]. Rather than set it aside, this essay takes it as its starting point, because [reason].",
+   "placeholders": [
+    {
+     "token": "[objection]",
+     "label": "objection"
+    },
+    {
+     "token": "[reason]",
+     "label": "reason"
+    }
+   ],
+   "guidance": "Turn the reader's first objection into the essay's engine instead of its obstacle.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-04",
+   "title": "Join the debate at its current turn",
+   "section": "Introduction starters",
+   "purposes": [
+    "Context",
+    "Source synthesis"
+   ],
+   "aliases": [
+    "join the debate at its current turn"
+   ],
+   "body": "Writing on [issue] has lately shifted from [older focus] to [newer focus]. This essay joins the argument at its current turn and argues that [your claim].",
+   "placeholders": [
+    {
+     "token": "[issue]",
+     "label": "issue"
+    },
+    {
+     "token": "[older focus]",
+     "label": "older focus"
+    },
+    {
+     "token": "[newer focus]",
+     "label": "newer focus"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Use when recent work has moved a debate and your essay enters at the new position.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-05",
+   "title": "Announce the real subject",
+   "section": "Introduction starters",
+   "purposes": [
+    "Context",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "announce the real subject"
+   ],
+   "body": "This essay begins with [starting material], but its real subject is [deeper issue], which only comes into view once [development].",
+   "placeholders": [
+    {
+     "token": "[starting material]",
+     "label": "starting material"
+    },
+    {
+     "token": "[deeper issue]",
+     "label": "deeper issue"
+    },
+    {
+     "token": "[development]",
+     "label": "development"
+    }
+   ],
+   "guidance": "Tell the reader early that the opening material is a route in, not the destination.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-06",
+   "title": "Contest the standard phrase",
+   "section": "Introduction starters",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Context",
+    "Disagreement"
+   ],
+   "aliases": [
+    "contest the standard phrase"
+   ],
+   "body": "The usual shorthand for [topic] is [source]’s phrase “[quotation]” [citation]. The shorthand has stuck, but it distorts [aspect], and the distortion shapes how [issue] is discussed.",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    },
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[quotation]",
+     "label": "quotation"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[aspect]",
+     "label": "aspect"
+    },
+    {
+     "token": "[issue]",
+     "label": "issue"
+    }
+   ],
+   "guidance": "Use when a famous phrase has become the default description of your topic.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-07",
+   "title": "Set aside a neighbouring question",
+   "section": "Introduction starters",
+   "purposes": [
+    "Context",
+    "Limitations"
+   ],
+   "aliases": [
+    "set aside a neighbouring question"
+   ],
+   "body": "A neighbouring question, whether [related question], is set aside here. It matters, but it is distinct from [your question], and confusing the two has muddied discussion of [issue].",
+   "placeholders": [
+    {
+     "token": "[related question]",
+     "label": "related question"
+    },
+    {
+     "token": "[your question]",
+     "label": "your question"
+    },
+    {
+     "token": "[issue]",
+     "label": "issue"
+    }
+   ],
+   "guidance": "Justify an exclusion instead of letting the reader discover it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-intro-08",
+   "title": "Both camps share an assumption",
+   "section": "Introduction starters",
+   "purposes": [
+    "Context",
+    "Disagreement",
+    "Interpretation"
+   ],
+   "aliases": [
+    "both camps share an assumption"
+   ],
+   "body": "Defenders and critics of [position] disagree about almost everything except one assumption: that [shared assumption]. This essay questions the assumption both camps share.",
+   "placeholders": [
+    {
+     "token": "[position]",
+     "label": "position"
+    },
+    {
+     "token": "[shared assumption]",
+     "label": "shared assumption"
+    }
+   ],
+   "guidance": "Reframe a stale debate by finding the premise neither side examines.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-01",
+   "title": "Calibrate what the evidence shows",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Evidence",
+    "Limitations"
+   ],
+   "aliases": [
+    "calibrate what the evidence shows"
+   ],
+   "body": "This evidence supports [supported point]; it does not, by itself, support [stronger point].",
+   "placeholders": [
+    {
+     "token": "[supported point]",
+     "label": "supported point"
+    },
+    {
+     "token": "[stronger point]",
+     "label": "stronger point"
+    }
+   ],
+   "guidance": "Mark the exact distance between what the evidence shows and what it is tempting to claim.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-02",
+   "title": "The sceptical reader’s question",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Objections and responses",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "the sceptical reader’s question"
+   ],
+   "body": "A sceptical reader may ask why [reader's question]. The question is fair, and it has an answer.",
+   "placeholders": [
+    {
+     "token": "[reader's question]",
+     "label": "reader's question"
+    }
+   ],
+   "guidance": "Voice the reader's doubt in their terms before answering it in yours.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-03",
+   "title": "The opposing case at its strongest",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Summarizing another view",
+    "Objections and responses"
+   ],
+   "aliases": [
+    "the opposing case at its strongest"
+   ],
+   "body": "Put at its strongest, the case against [your claim] is not [weak version] but [strong version].",
+   "placeholders": [
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    },
+    {
+     "token": "[weak version]",
+     "label": "weak version"
+    },
+    {
+     "token": "[strong version]",
+     "label": "strong version"
+    }
+   ],
+   "guidance": "Replace the weak version of the opposition with the strong one before you engage it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-04",
+   "title": "Right conclusion, wrong reason",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Disagreement",
+    "Interpretation"
+   ],
+   "aliases": [
+    "right conclusion, wrong reason"
+   ],
+   "body": "[source] concludes that [conclusion] [citation]. The conclusion may stand, but the reasoning offered for it does not, because [reason].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[conclusion]",
+     "label": "conclusion"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[reason]",
+     "label": "reason"
+    }
+   ],
+   "guidance": "Separate a source's verdict from its argument when you accept one and reject the other.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-05",
+   "title": "A concession that costs little",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Concession and qualification",
+    "Objections and responses"
+   ],
+   "aliases": [
+    "a concession that costs little"
+   ],
+   "body": "Granting [conceded point] costs this argument less than it might appear, because [your claim] never depended on [supposed dependency].",
+   "placeholders": [
+    {
+     "token": "[conceded point]",
+     "label": "conceded point"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    },
+    {
+     "token": "[supposed dependency]",
+     "label": "supposed dependency"
+    }
+   ],
+   "guidance": "Concede freely where the concession touches nothing your claim rests on.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-06",
+   "title": "Pattern with an instructive exception",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Evidence",
+    "Concession and qualification"
+   ],
+   "aliases": [
+    "pattern with an instructive exception"
+   ],
+   "body": "Across [set of cases], [pattern] holds, except where [condition]; the exception is the instructive part, because [what it shows].",
+   "placeholders": [
+    {
+     "token": "[set of cases]",
+     "label": "set of cases"
+    },
+    {
+     "token": "[pattern]",
+     "label": "pattern"
+    },
+    {
+     "token": "[condition]",
+     "label": "condition"
+    },
+    {
+     "token": "[what it shows]",
+     "label": "what it shows"
+    }
+   ],
+   "guidance": "Hedge a generalisation by making the exception do explanatory work.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-07",
+   "title": "Mark the turn",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "mark the turn"
+   ],
+   "body": "With [completed task] established, the argument turns to [next task], where the stakes are higher: [what is at stake].",
+   "placeholders": [
+    {
+     "token": "[completed task]",
+     "label": "completed task"
+    },
+    {
+     "token": "[next task]",
+     "label": "next task"
+    },
+    {
+     "token": "[what is at stake]",
+     "label": "what is at stake"
+    }
+   ],
+   "guidance": "Tell the reader what has been finished and why the next stage matters more.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-topic-08",
+   "title": "A telling word choice",
+   "section": "Body paragraph topic sentences",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Interpretation"
+   ],
+   "aliases": [
+    "a telling word choice"
+   ],
+   "body": "The wording deserves attention: [source] does not write [expected wording] but “[actual wording]” [citation], and the choice carries [implication].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[expected wording]",
+     "label": "expected wording"
+    },
+    {
+     "token": "[actual wording]",
+     "label": "actual wording"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[implication]",
+     "label": "implication"
+    }
+   ],
+   "guidance": "Build a paragraph on the difference between the word expected and the word used.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-01",
+   "title": "Steelman, then answer",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Objections and responses",
+    "Summarizing another view"
+   ],
+   "aliases": [
+    "steelman, then answer"
+   ],
+   "body": "State the opposing argument at its strongest: [their argument]. Give its best evidence full weight: [their evidence]. Locate the point it cannot reach: [gap]. Answer from that point: [your response].",
+   "placeholders": [
+    {
+     "token": "[their argument]",
+     "label": "their argument"
+    },
+    {
+     "token": "[their evidence]",
+     "label": "their evidence"
+    },
+    {
+     "token": "[gap]",
+     "label": "gap"
+    },
+    {
+     "token": "[your response]",
+     "label": "your response"
+    }
+   ],
+   "guidance": "Use for the objection your whole essay depends on answering.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-02",
+   "title": "Give the quotation a job",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Evidence"
+   ],
+   "aliases": [
+    "give the quotation a job"
+   ],
+   "body": "Name the job the quotation will do: [job]. Introduce its speaker and occasion: [context]. Quote the exact words: “[quotation]” [citation]. Let it do its job: [use].",
+   "placeholders": [
+    {
+     "token": "[job]",
+     "label": "job"
+    },
+    {
+     "token": "[context]",
+     "label": "context"
+    },
+    {
+     "token": "[quotation]",
+     "label": "quotation"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[use]",
+     "label": "use"
+    }
+   ],
+   "guidance": "A quotation should arrive with an assignment, not as decoration.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-03",
+   "title": "Audit the common ground",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Source synthesis",
+    "Objections and responses"
+   ],
+   "aliases": [
+    "audit the common ground"
+   ],
+   "body": "List what both sides already accept: [shared premises]. Isolate the one premise actually in dispute: [disputed premise]. Test that premise against [evidence]. Let the result settle [your claim].",
+   "placeholders": [
+    {
+     "token": "[shared premises]",
+     "label": "shared premises"
+    },
+    {
+     "token": "[disputed premise]",
+     "label": "disputed premise"
+    },
+    {
+     "token": "[evidence]",
+     "label": "evidence"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Shrink a wide disagreement to the single premise that decides it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-04",
+   "title": "Agree, qualify, rebuild",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Agreement and extension",
+    "Concession and qualification"
+   ],
+   "aliases": [
+    "agree, qualify, rebuild"
+   ],
+   "body": "Agree with [source] on [point] [citation]. Qualify the agreement: the point holds only if [condition]. Rebuild the claim with the condition inside it: [revised claim]. Support the revised claim with [evidence].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[point]",
+     "label": "point"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[condition]",
+     "label": "condition"
+    },
+    {
+     "token": "[revised claim]",
+     "label": "revised claim"
+    },
+    {
+     "token": "[evidence]",
+     "label": "evidence"
+    }
+   ],
+   "guidance": "Use when you accept a point but not the unqualified use usually made of it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-05",
+   "title": "Raise the reader's objection",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Objections and responses",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "raise the reader's objection"
+   ],
+   "body": "Voice the objection as a sceptical reader would put it: [objection in the reader's terms]. Restate it more strongly than the reader did: [strongest form]. Answer that form directly: [response]. Note what the exchange settles: [settled point].",
+   "placeholders": [
+    {
+     "token": "[objection in the reader's terms]",
+     "label": "objection in the reader's terms"
+    },
+    {
+     "token": "[strongest form]",
+     "label": "strongest form"
+    },
+    {
+     "token": "[response]",
+     "label": "response"
+    },
+    {
+     "token": "[settled point]",
+     "label": "settled point"
+    }
+   ],
+   "guidance": "Answer the objection at more than the strength your reader brought to it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-06",
+   "title": "Evidence, exclusion, support",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Evidence",
+    "Interpretation"
+   ],
+   "aliases": [
+    "evidence, exclusion, support"
+   ],
+   "body": "Present the evidence: [evidence] [citation]. State what it rules out: [excluded account]. State what it positively supports: [supported point]. Connect that point to the thesis: [link to thesis].",
+   "placeholders": [
+    {
+     "token": "[evidence]",
+     "label": "evidence"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[excluded account]",
+     "label": "excluded account"
+    },
+    {
+     "token": "[supported point]",
+     "label": "supported point"
+    },
+    {
+     "token": "[link to thesis]",
+     "label": "link to thesis"
+    }
+   ],
+   "guidance": "Make evidence argue twice: against one account and for another.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-07",
+   "title": "Test the generalisation",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Evidence",
+    "Limitations",
+    "Concession and qualification"
+   ],
+   "aliases": [
+    "test the generalisation"
+   ],
+   "body": "State the general claim: [general claim]. Name the class of cases where it is most likely to fail: [exception class]. Examine one case from that class: [case]. Revise the claim so it covers both: [revised claim].",
+   "placeholders": [
+    {
+     "token": "[general claim]",
+     "label": "general claim"
+    },
+    {
+     "token": "[exception class]",
+     "label": "exception class"
+    },
+    {
+     "token": "[case]",
+     "label": "case"
+    },
+    {
+     "token": "[revised claim]",
+     "label": "revised claim"
+    }
+   ],
+   "guidance": "Hedge by testing, not by retreating: find where the claim breaks and rebuild it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-framework-08",
+   "title": "Summarise, follow, depart",
+   "section": "Body paragraph frameworks",
+   "purposes": [
+    "Summarizing another view",
+    "Agreement and extension",
+    "Disagreement"
+   ],
+   "aliases": [
+    "summarise, follow, depart"
+   ],
+   "body": "Summarise [source]’s argument in terms they would accept: [summary] [citation]. Mark where you follow them: [points of agreement]. Mark the single point where you leave them: [point of departure]. Give the reason for leaving: [reason].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[summary]",
+     "label": "summary"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[points of agreement]",
+     "label": "points of agreement"
+    },
+    {
+     "token": "[point of departure]",
+     "label": "point of departure"
+    },
+    {
+     "token": "[reason]",
+     "label": "reason"
+    }
+   ],
+   "guidance": "Earn the right to disagree by first summarising to the source's satisfaction.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-01",
+   "title": "The objection, answered",
+   "section": "Conclusions",
+   "purposes": [
+    "Objections and responses",
+    "Stating a position"
+   ],
+   "aliases": [
+    "the objection, answered"
+   ],
+   "body": "The objection that [objection] rested on [weak premise]. With that premise examined, [your claim] stands, and the objection ends up clarifying why.",
+   "placeholders": [
+    {
+     "token": "[objection]",
+     "label": "objection"
+    },
+    {
+     "token": "[weak premise]",
+     "label": "weak premise"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Close by showing the main objection has been met, not merely mentioned.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-02",
+   "title": "What the doubter must now answer",
+   "section": "Conclusions",
+   "purposes": [
+    "Objections and responses",
+    "Significance"
+   ],
+   "aliases": [
+    "what the doubter must now answer"
+   ],
+   "body": "A reader who still doubts [your claim] must now reckon with [evidence]. The doubt remains available, but it is no longer free: it has to explain [what the doubt must explain].",
+   "placeholders": [
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    },
+    {
+     "token": "[evidence]",
+     "label": "evidence"
+    },
+    {
+     "token": "[what the doubt must explain]",
+     "label": "what the doubt must explain"
+    }
+   ],
+   "guidance": "End by raising the price of disagreement rather than forbidding it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-03",
+   "title": "Credit where it is due",
+   "section": "Conclusions",
+   "purposes": [
+    "Summarizing another view",
+    "Concession and qualification"
+   ],
+   "aliases": [
+    "credit where it is due"
+   ],
+   "body": "[opposing position] established [their valid point], and that point survives everything argued here. What it could not establish is [their overreach], and the difference between the two is where this essay has stood.",
+   "placeholders": [
+    {
+     "token": "[opposing position]",
+     "label": "opposing position"
+    },
+    {
+     "token": "[their valid point]",
+     "label": "their valid point"
+    },
+    {
+     "token": "[their overreach]",
+     "label": "their overreach"
+    }
+   ],
+   "guidance": "Close fairly: return the other side's genuine winnings before restating your own.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-04",
+   "title": "The opening words, reread",
+   "section": "Conclusions",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Interpretation"
+   ],
+   "aliases": [
+    "the opening words, reread"
+   ],
+   "body": "The phrase “[quotation]” sounded at the outset like [first reading]. Read again after [material], it means [revised reading], and that shift is the argument in miniature.",
+   "placeholders": [
+    {
+     "token": "[quotation]",
+     "label": "quotation"
+    },
+    {
+     "token": "[first reading]",
+     "label": "first reading"
+    },
+    {
+     "token": "[material]",
+     "label": "material"
+    },
+    {
+     "token": "[revised reading]",
+     "label": "revised reading"
+    }
+   ],
+   "guidance": "Return to an opening quotation and let its changed meaning carry the conclusion.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-05",
+   "title": "Change the terms of the debate",
+   "section": "Conclusions",
+   "purposes": [
+    "Significance",
+    "Stating a position"
+   ],
+   "aliases": [
+    "change the terms of the debate"
+   ],
+   "body": "After this argument, the debate over [issue] cannot proceed on the old assumption that [old assumption]. Any account from here on must accommodate [finding].",
+   "placeholders": [
+    {
+     "token": "[issue]",
+     "label": "issue"
+    },
+    {
+     "token": "[old assumption]",
+     "label": "old assumption"
+    },
+    {
+     "token": "[finding]",
+     "label": "finding"
+    }
+   ],
+   "guidance": "Claim the largest honest consequence: not that the debate is over, but that its terms have moved.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-06",
+   "title": "Name the cost of agreeing",
+   "section": "Conclusions",
+   "purposes": [
+    "Concession and qualification",
+    "Significance"
+   ],
+   "aliases": [
+    "name the cost of agreeing"
+   ],
+   "body": "Accepting [your claim] has a price: [cost]. This essay has argued the price is worth paying, because [reason], but it should be named rather than hidden.",
+   "placeholders": [
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    },
+    {
+     "token": "[cost]",
+     "label": "cost"
+    },
+    {
+     "token": "[reason]",
+     "label": "reason"
+    }
+   ],
+   "guidance": "Acknowledge what your conclusion asks the reader to give up.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-07",
+   "title": "The standard view, completed",
+   "section": "Conclusions",
+   "purposes": [
+    "Summarizing another view",
+    "Stating a position"
+   ],
+   "aliases": [
+    "the standard view, completed"
+   ],
+   "body": "The standard view that [standard view] was not wrong so much as incomplete: it left out [missing element]. Supplying that element is what this essay set out to do.",
+   "placeholders": [
+    {
+     "token": "[standard view]",
+     "label": "standard view"
+    },
+    {
+     "token": "[missing element]",
+     "label": "missing element"
+    }
+   ],
+   "guidance": "Close the arc opened by your introduction: the received view, kept and completed.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-conclusion-08",
+   "title": "End on another voice",
+   "section": "Conclusions",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Significance"
+   ],
+   "aliases": [
+    "end on another voice"
+   ],
+   "body": "I end with [source]’s words: “[quotation]” [citation]. Heard at the start, they were a claim to be tested; heard now, they carry [added meaning].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[quotation]",
+     "label": "quotation"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    },
+    {
+     "token": "[added meaning]",
+     "label": "added meaning"
+    }
+   ],
+   "guidance": "Let a quoted voice have the last word, with your argument audible inside it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-01",
+   "title": "Voice the objection",
+   "section": "Transitions",
+   "purposes": [
+    "Objections and responses",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "voice the objection"
+   ],
+   "body": "A sceptical reader may object, at just this point, that [objection].",
+   "placeholders": [
+    {
+     "token": "[objection]",
+     "label": "objection"
+    }
+   ],
+   "guidance": "Bring the objection in at the moment the reader is most likely to think it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-02",
+   "title": "Their case at its strongest",
+   "section": "Transitions",
+   "purposes": [
+    "Summarizing another view",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "their case at its strongest"
+   ],
+   "body": "At its strongest, the other case runs like this: [their point].",
+   "placeholders": [
+    {
+     "token": "[their point]",
+     "label": "their point"
+    }
+   ],
+   "guidance": "Pivot to the opposing view in its most persuasive form.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-03",
+   "title": "To the extent that",
+   "section": "Transitions",
+   "purposes": [
+    "Concession and qualification",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "to the extent that"
+   ],
+   "body": "To the extent that [condition] holds, [claim] follows; where it does not, the claim lapses.",
+   "placeholders": [
+    {
+     "token": "[condition]",
+     "label": "condition"
+    },
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "Hedge by tying a claim's life to the condition that sustains it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-04",
+   "title": "Grant, then infer",
+   "section": "Transitions",
+   "purposes": [
+    "Concession and qualification",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "grant, then infer"
+   ],
+   "body": "That point is granted. What follows from it is [consequence], not [assumed consequence].",
+   "placeholders": [
+    {
+     "token": "[consequence]",
+     "label": "consequence"
+    },
+    {
+     "token": "[assumed consequence]",
+     "label": "assumed consequence"
+    }
+   ],
+   "guidance": "Separate agreeing with a point from agreeing with what is said to follow from it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-05",
+   "title": "Close one part, open the next",
+   "section": "Transitions",
+   "purposes": [
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "close one part, open the next"
+   ],
+   "body": "So much for [completed part]. The harder question is [next question].",
+   "placeholders": [
+    {
+     "token": "[completed part]",
+     "label": "completed part"
+    },
+    {
+     "token": "[next question]",
+     "label": "next question"
+    }
+   ],
+   "guidance": "Mark a structural boundary plainly instead of hoping the reader notices it.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-06",
+   "title": "Return with new evidence",
+   "section": "Transitions",
+   "purposes": [
+    "Connecting ideas",
+    "Evidence"
+   ],
+   "aliases": [
+    "return with new evidence"
+   ],
+   "body": "Return, then, to [earlier claim], this time with [new evidence] in hand.",
+   "placeholders": [
+    {
+     "token": "[earlier claim]",
+     "label": "earlier claim"
+    },
+    {
+     "token": "[new evidence]",
+     "label": "new evidence"
+    }
+   ],
+   "guidance": "Revisit an earlier claim openly, with the new material that changes its standing.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-07",
+   "title": "Where agreement ends",
+   "section": "Transitions",
+   "purposes": [
+    "Agreement and extension",
+    "Disagreement",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "where agreement ends"
+   ],
+   "body": "Up to [point], [source] and I are in agreement. The disagreement begins with [next point].",
+   "placeholders": [
+    {
+     "token": "[point]",
+     "label": "point"
+    },
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[next point]",
+     "label": "next point"
+    }
+   ],
+   "guidance": "Locate the exact seam between agreement and disagreement with a source.",
+   "origin": "bundled"
+  },
+  {
+   "id": "bundled:expansion-transition-08",
+   "title": "Dwell on the wording",
+   "section": "Transitions",
+   "purposes": [
+    "Quotation or paraphrase",
+    "Interpretation",
+    "Connecting ideas"
+   ],
+   "aliases": [
+    "dwell on the wording"
+   ],
+   "body": "The wording is worth a moment: [source] writes “[exact words]” [citation].",
+   "placeholders": [
+    {
+     "token": "[source]",
+     "label": "source"
+    },
+    {
+     "token": "[exact words]",
+     "label": "exact words"
+    },
+    {
+     "token": "[citation]",
+     "label": "citation"
+    }
+   ],
+   "guidance": "Slow the argument down at a quotation whose phrasing will bear weight later.",
+   "origin": "bundled"
   }
  ]
 }
