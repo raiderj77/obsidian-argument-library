@@ -145,7 +145,7 @@ export class LibrarySettings extends PluginSettingTab {
           this.display();
         }),
       );
-    root.createEl("h3", { text: "License" });
+    new Setting(root).setName("License").setHeading();
     if (this.note) {
       root.createEl("p", { text: this.note, attr: { role: "status" } });
       this.note = "";

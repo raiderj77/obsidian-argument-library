@@ -1,6 +1,8 @@
 # Argument Library
 
-Argument Library 1.2.0 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 240 bundled entries include sentence patterns, paragraph frameworks and transitions. Every entry has usage guidance. Selected previews also include an illustrative example.
+Argument Library 1.2.1 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 240 bundled entries include sentence patterns, paragraph frameworks and transitions. Every entry has usage guidance. Selected previews also include an illustrative example.
+
+1.2.1 is a maintenance release: it fixes a settings-tab heading flagged by the community directory review. No behavior changes.
 
 New in 1.2.0: you can import your own reference documents and research papers (TXT, Markdown, Word .docx, and PDF with a text layer) into named libraries, and the same search box cross-references them while you write: matching passages from your own sources appear beside the bundled patterns, and inserting one names its source. See [Reference documents](#reference-documents-your-own-sources). Imported documents are your own materials: they are never gated by the subscription and are processed entirely on your device.
 
@@ -19,7 +21,7 @@ Two disclosures, stated plainly:
 
 The install directory must directly contain `main.js`, `manifest.json` and `styles.css`. The writing library is embedded in the JavaScript bundle. Opening the plugin requires no account or network connection; the only network use is the optional license check described above.
 
-If you installed the free 1.0 release and update to 1.2.0 in place, nothing changes for you: installs carried over from 1.0 keep all 240 original entries unlocked permanently (the plugin recognises the 1.0 data file and marks the install as Legacy). Entries added in later releases are part of the paid unlock. The 1.0.1 release remains available as the last fully free version.
+If you installed the free 1.0 release and update to 1.2.1 in place, nothing changes for you: installs carried over from 1.0 keep all 240 original entries unlocked permanently (the plugin recognises the 1.0 data file and marks the install as Legacy). Entries added in later releases are part of the paid unlock. The 1.0.1 release remains available as the last fully free version.
 
 ## Unlock the full library
 
