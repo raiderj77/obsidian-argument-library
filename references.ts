@@ -62,7 +62,7 @@ export function extractText(fileName: string, bytes: Uint8Array): ExtractResult 
           ". Supported formats: TXT, Markdown, DOCX and PDF.",
       };
     }
-    const text = raw.replace(/\r\n?/g, "\n").replace(/\u0000/g, "").trim();
+    const text = raw.replace(/\r\n?/g, "\n").replaceAll("\u0000", "").trim();
     if (!text)
       return {
         ok: false,
@@ -101,8 +101,8 @@ export function extractDocx(bytes: Uint8Array): string {
   const xml = new TextDecoder("utf-8").decode(xmlBytes);
   const entity = (s: string) =>
     s
-      .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-      .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+      .replace(/&#x([0-9a-fA-F]+);/g, (_: string, h: string) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (_: string, d: string) => String.fromCodePoint(parseInt(d, 10)))
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
       .replace(/&quot;/g, '"')

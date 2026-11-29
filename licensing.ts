@@ -43,7 +43,11 @@ export function vestingEarned(license:LicenseState,now:Date):boolean{
 }
 export const maskKey=(key:string)=>key.length<=6?'******':'******'+key.slice(-6);
 
-export type Post=(url:string,body:unknown)=>Promise<{status:number;json:any}>;
+// The response body of a Polar license-key call. Only the fields the plugin
+// reads are declared; Polar may add more, and anything unexpected is treated
+// as "no information" by validateKey, never as a rejection.
+export interface PolarLicenseResponse {status?:unknown;expires_at?:unknown;id?:unknown;detail?:unknown}
+export type Post=(url:string,body:unknown)=>Promise<{status:number;json:PolarLicenseResponse}>;
 export type Outcome=
  |{kind:'granted';activationId?:string;expiresAt?:string}
  |{kind:'rejected'}

@@ -1,4 +1,5 @@
 import {
+  App,
   Plugin,
   MarkdownView,
   ItemView,
@@ -19,9 +20,10 @@ import {
   vestingEarned,
   POLAR_ORGANIZATION_ID,
   type Access,
+  type PolarLicenseResponse,
   type Post,
 } from "./licensing";
-import { EditModal, LibrarySettings } from "./personal";
+import { EditModal, LibrarySettings, confirmWithModal } from "./personal";
 import { taxonomy } from "./core";
 import {
   DEFAULT_GROUP,
@@ -44,12 +46,14 @@ const post: Post = async (url, body) => {
     body: JSON.stringify(body),
     throw: false,
   });
-  let json: any = null;
+  let parsed: unknown;
   try {
-    json = r.json;
+    parsed = r.json;
   } catch {
-    json = null;
+    parsed = null;
   }
+  const json: PolarLicenseResponse =
+    parsed && typeof parsed === "object" ? parsed : {};
   return { status: r.status, json };
 };
 class LibraryView extends ItemView {
@@ -132,9 +136,14 @@ export default class ArgumentLibrary extends Plugin {
     return entryLocked(e, this.access());
   }
   unlock() {
-    const setting = (this.app as any).setting;
-    setting?.open?.();
-    setting?.openTabById?.(this.manifest.id);
+    // App.setting is an internal Obsidian surface that the public typings
+    // do not declare; describe just the two methods used here instead of
+    // reaching through any.
+    const app = this.app as App & {
+      setting?: { open(): void; openTabById(id: string): void };
+    };
+    app.setting?.open();
+    app.setting?.openTabById(this.manifest.id);
   }
   async activateLicense(key: string): Promise<string> {
     const k = key.trim();
@@ -341,23 +350,24 @@ export default class ArgumentLibrary extends Plugin {
     const dialog=new EditModal(this.app,this,e,!entry||copy);this.dialogs.add(dialog);dialog.onClose=()=>{this.dialogs.delete(dialog)};dialog.open();
   }
   remove(e: Entry) {
-    if (
-      !this.mutable() ||
-      !confirm("Delete " + e.title + " from your personal library?")
-    )
-      return;
-    const s = this.store.value;
-    void this.store.update({
-      ...s,
-      personal: s.personal.filter((v) => v.id !== e.id),
-      favorites: s.favorites.filter((v) => v !== e.id),
+    if (!this.mutable()) return;
+    void confirmWithModal(
+      this.app,
+      "Delete " + e.title + " from your personal library?",
+    ).then((ok) => {
+      if (!ok) return;
+      const s = this.store.value;
+      void this.store.update({
+        ...s,
+        personal: s.personal.filter((v) => v.id !== e.id),
+        favorites: s.favorites.filter((v) => v !== e.id),
+      });
     });
   }
   async onload() {
-    let raw: unknown = null;
     let legacyInstall = false;
     try {
-      raw = await this.loadData();
+      const raw: unknown = await this.loadData();
       legacyInstall = isLegacyData(raw);
       this.store.load(raw);
     } catch (err) {
@@ -394,7 +404,7 @@ export default class ArgumentLibrary extends Plugin {
       refresh();
     };
     this.registerDomEvent(
-      document,
+      activeDocument,
       "focusout",
       (ev) => {
         const v = current();
@@ -406,9 +416,9 @@ export default class ArgumentLibrary extends Plugin {
       },
       true,
     );
-    this.registerDomEvent(document, "focusin", track, true);
-    this.registerDomEvent(document, "keyup", track);
-    this.registerDomEvent(document, "mouseup", track);
+    this.registerDomEvent(activeDocument, "focusin", track, true);
+    this.registerDomEvent(activeDocument, "keyup", track);
+    this.registerDomEvent(activeDocument, "mouseup", track);
     this.registerEvent(
       w.on("active-leaf-change", (leaf) => {
         if (leaf?.view.getViewType() !== TYPE)
@@ -467,7 +477,10 @@ export default class ArgumentLibrary extends Plugin {
     });
   }
   onunload() {
-    for (const dialog of this.dialogs) dialog.close();
+    for (const dialog of this.dialogs) {
+      if (dialog instanceof EditModal) dialog.forceClose();
+      else dialog.close();
+    }
     this.dialogs.clear();
   }
   async open() {

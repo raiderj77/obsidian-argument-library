@@ -58,9 +58,10 @@ export function read(value:unknown):State {
 // writer's own source materials, kept in this device's data file, not part
 // of the template exchange format.
 export function exportData(s:State){const{license,legacy,vestedIds,vestedAt,references,refGroups,...rest}=s;return JSON.stringify({...rest,exportVersion:1,bundledVersion:1},null,2)}
+interface ExportEnvelope {exportVersion?:unknown;bundledVersion?:unknown}
 export function planImport(raw:string,state:State,bundled:Entry[]){
  if(new TextEncoder().encode(raw).length>limit)throw Error('Maximum size is 2 MiB.');
- const input=JSON.parse(raw);if(input.exportVersion!==1||!Number.isInteger(input.bundledVersion)||input.bundledVersion<1)throw Error('Unknown export version.');
+ const input=JSON.parse(raw) as ExportEnvelope;if(input.exportVersion!==1||!Number.isInteger(input.bundledVersion)||(input.bundledVersion as number)<1)throw Error('Unknown export version.');
  const s=read(input),ids=new Set(state.personal.map(e=>e.id)),adds=s.personal.filter(e=>!ids.has(e.id)),conflicts=s.personal.filter(e=>ids.has(e.id));
  const known=new Set([...bundled,...state.personal,...adds].map(e=>e.id)),unknown=s.favorites.filter(id=>!known.has(id));
  return {adds,conflicts,unknown,merge(replace:boolean):State{const items=new Map(state.personal.map(e=>[e.id,e]));for(const e of [...adds,...(replace?conflicts:[])])items.set(e.id,e);return {...state,personal:[...items.values()],favorites:[...new Set([...state.favorites,...s.favorites.filter(id=>known.has(id))])],preferences:s.preferences}}};

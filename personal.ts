@@ -7,14 +7,66 @@ export function download(name: string, text: string) {
   const url = URL.createObjectURL(
     new Blob([text], { type: "application/json" }),
   );
-  const a = document.createElement("a");
+  const a = activeDocument.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// Obsidian-native replacement for the global confirm(): the same yes or no
+// question, asked in a modal that follows the user's theme and works in
+// popout windows. Resolves true only when the confirm button is chosen;
+// dismissing the modal any other way resolves false, like cancelling the
+// native dialog.
+export class ConfirmModal extends Modal {
+  private settled = false;
+  constructor(
+    app: App,
+    private message: string,
+    private confirmLabel: string,
+    private done: (ok: boolean) => void,
+  ) {
+    super(app);
+  }
+  private settle(ok: boolean) {
+    if (this.settled) return;
+    this.settled = true;
+    this.done(ok);
+  }
+  onOpen() {
+    this.contentEl.addClass("argument-library");
+    this.setTitle("Please confirm");
+    this.contentEl.createEl("p", { text: this.message });
+    const row = this.contentEl.createDiv("actions");
+    const cancel = row.createEl("button", { text: "Cancel" });
+    cancel.onclick = () => this.close();
+    const ok = row.createEl("button", {
+      text: this.confirmLabel,
+      cls: "mod-warning",
+    });
+    ok.onclick = () => {
+      this.settle(true);
+      this.close();
+    };
+    cancel.focus();
+  }
+  onClose() {
+    this.settle(false);
+  }
+}
+export function confirmWithModal(
+  app: App,
+  message: string,
+  confirmLabel = "Delete",
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    new ConfirmModal(app, message, confirmLabel, resolve).open();
+  });
 }
 export class EditModal extends Modal {
   dirty = false;
+  private discardConfirmed = false;
+  private discardAsking = false;
   constructor(
     app: App,
     private plugin: PluginMain,
@@ -24,9 +76,31 @@ export class EditModal extends Modal {
     super(app);
   }
   close() {
-    if (this.dirty && !window.confirm("Discard unsaved template changes?"))
+    if (this.dirty && !this.discardConfirmed) {
+      void this.askDiscard();
       return;
+    }
     super.close();
+  }
+  // Plugin teardown closes every dialog without asking; the discard prompt
+  // only guards the user closing the editor by hand.
+  forceClose() {
+    this.discardConfirmed = true;
+    this.close();
+  }
+  private async askDiscard() {
+    if (this.discardAsking) return;
+    this.discardAsking = true;
+    const ok = await confirmWithModal(
+      this.app,
+      "Discard unsaved template changes?",
+      "Discard",
+    );
+    this.discardAsking = false;
+    if (ok) {
+      this.discardConfirmed = true;
+      this.close();
+    }
   }
   onOpen() {
     const root = this.contentEl;
@@ -131,9 +205,9 @@ export class LibrarySettings extends PluginSettingTab {
     root.createEl('p',{text:s.locked?'Stored data needs recovery.':s.error?'Save failed: '+s.error:s.pending?'Saving…':'Library saved.'});
     if(s.locked&&s.raw===undefined){root.createEl('p',{text:'Back up and repair data.json in the configured plugin folder, then reload.'});return}
     new Setting(root).setName('Export library').addButton(b=>b.setButtonText('Export JSON').onClick(()=>download('argument-library.json',s.locked?JSON.stringify(s.raw,null,2):exportData(s.value))));
-    if(s.locked){new Setting(root).setName('Recover original data').addButton(b=>b.setButtonText('Export and reset').onClick(async()=>{if(!confirm('Export the preserved data, then reset the personal library?'))return;download('argument-library-recovery.json',JSON.stringify(s.raw,null,2));s.locked=false;
+    if(s.locked){new Setting(root).setName('Recover original data').addButton(b=>b.setButtonText('Export and reset').onClick(async()=>{if(!await confirmWithModal(this.app,'Export the preserved data, then reset the personal library?','Export and reset'))return;download('argument-library-recovery.json',JSON.stringify(s.raw,null,2));s.locked=false;
             await s.update(initial());
-            this.display();
+            this.update();
           }),
         );
       return;
@@ -142,7 +216,7 @@ export class LibrarySettings extends PluginSettingTab {
       new Setting(root).setName("Pending changes").addButton((b) =>
         b.setButtonText("Retry save").onClick(async () => {
           await s.flush();
-          this.display();
+          this.update();
         }),
       );
     new Setting(root).setName("License").setHeading();
@@ -177,7 +251,7 @@ export class LibrarySettings extends PluginSettingTab {
         .addButton((b) =>
           b.setButtonText("Re-check license").onClick(async () => {
             this.note = await this.p.recheckLicense();
-            this.display();
+            this.update();
           }),
         )
         .addButton((b) =>
@@ -185,7 +259,7 @@ export class LibrarySettings extends PluginSettingTab {
             await this.p.removeLicense();
             this.note =
               "License removed from this device. The starter library and your personal entries still work.";
-            this.display();
+            this.update();
           }),
         );
     } else {
@@ -205,7 +279,7 @@ export class LibrarySettings extends PluginSettingTab {
         .addButton((b) =>
           b.setButtonText("Activate").onClick(async () => {
             this.note = await this.p.activateLicense(keyInput.value);
-            this.display();
+            this.update();
           }),
         );
       if (CHECKOUT_URL)
@@ -266,7 +340,7 @@ export class LibrarySettings extends PluginSettingTab {
               return;
             }
             await s.update(plan.merge(replace.checked));
-            this.display();
+            this.update();
           };
       } catch (err) {
         preview.setText(String(err));

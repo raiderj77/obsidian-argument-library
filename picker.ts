@@ -8,6 +8,7 @@ import {
   type Filter,
 } from "./core";
 import { problem, insert, insertText, type Target } from "./target";
+import { confirmWithModal } from "./personal";
 import { DEFAULT_GROUP, type PassageHit, type RefDoc } from "./references";
 export interface Host {
   app: App;
@@ -195,7 +196,7 @@ export class Picker {
       this.idx = Math.min(this.idx, Math.max(0, this.matches.length - 1));
       const grouped=filter.section==="Transitions"&&!filter.query.trim();
       if(grouped)this.matches.sort((a,b)=>taxonomy.groups.indexOf(a.group||"")-taxonomy.groups.indexOf(b.group||""));
-      const focused=list.contains(document.activeElement);
+      const focused=list.contains(activeDocument.activeElement);
       list.empty();
       preview.empty();
       this.matches.forEach((e, i) => {
@@ -261,20 +262,21 @@ export class Picker {
           action(head, "Rename", () => host.renameGroup(g, rinput.value));
           if (g !== DEFAULT_GROUP)
             action(head, "Delete library", () => {
-              if (
-                confirm(
-                  'Delete the library "' +
-                    g +
-                    '"? Its documents move to ' +
-                    DEFAULT_GROUP +
-                    ".",
-                )
-              )
-                host.deleteGroup(g);
+              void confirmWithModal(
+                host.app,
+                'Delete the library "' +
+                  g +
+                  '"? Its documents move to ' +
+                  DEFAULT_GROUP +
+                  ".",
+                "Delete library",
+              ).then((ok) => {
+                if (ok) host.deleteGroup(g);
+              });
             });
           for (const d of inGroup) {
             const docRow = manageEl.createDiv("al-ref-doc");
-            docRow.createEl("span", {
+            docRow.createSpan({
               text: d.title + " (" + d.fileName + ")" + (d.truncated ? " — first part only, file was very long" : ""),
             });
             const sel = docRow.createEl("select", {
@@ -284,8 +286,12 @@ export class Picker {
             sel.value = d.group;
             sel.onchange = () => host.moveDoc(d.id, sel.value);
             action(docRow, "Delete", () => {
-              if (confirm("Delete " + d.title + " from your references?"))
-                host.deleteDoc(d.id);
+              void confirmWithModal(
+                host.app,
+                "Delete " + d.title + " from your references?",
+              ).then((ok) => {
+                if (ok) host.deleteDoc(d.id);
+              });
             });
           }
         }
