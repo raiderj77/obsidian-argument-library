@@ -1,4 +1,12 @@
-import { App, Modal, Notice, PluginSettingTab, Setting } from "obsidian";
+import {
+  App,
+  Modal,
+  Notice,
+  PluginSettingTab,
+  type SettingDefinitionItem,
+  type SettingDefinitionRender,
+  type SettingGroupItem,
+} from "obsidian";
 import type PluginMain from "./main";
 import { taxonomy, validate, type Entry } from "./core";
 import { exportData, planImport, limit, initial } from "./storage";
@@ -197,155 +205,243 @@ export class LibrarySettings extends PluginSettingTab {
   constructor(private p: PluginMain) {
     super(p.app, p);
   }
-  display() {
-    const root = this.containerEl;
-    root.empty();
-    root.addClass("argument-library");
+  // Declarative settings (Obsidian 1.13+): the tab is described as data and
+  // re-evaluated on every update(), the same moments display() used to run.
+  // Rows that need real controls (buttons, the key field, the file picker)
+  // use render definitions, which receive the same Setting object the old
+  // display() built by hand, so every control behaves exactly as before.
+  // Free-form status paragraphs are name-only rows.
+  getSettingDefinitions(): SettingDefinitionItem[] {
     const s = this.p.store;
-    root.createEl('p',{text:s.locked?'Stored data needs recovery.':s.error?'Save failed: '+s.error:s.pending?'Saving…':'Library saved.'});
-    if(s.locked&&s.raw===undefined){root.createEl('p',{text:'Back up and repair data.json in the configured plugin folder, then reload.'});return}
-    new Setting(root).setName('Export library').addButton(b=>b.setButtonText('Export JSON').onClick(()=>download('argument-library.json',s.locked?JSON.stringify(s.raw,null,2):exportData(s.value))));
-    if(s.locked){new Setting(root).setName('Recover original data').addButton(b=>b.setButtonText('Export and reset').onClick(async()=>{if(!await confirmWithModal(this.app,'Export the preserved data, then reset the personal library?','Export and reset'))return;download('argument-library-recovery.json',JSON.stringify(s.raw,null,2));s.locked=false;
-            await s.update(initial());
-            this.update();
-          }),
+    const para = (text: string): SettingDefinitionRender => ({
+      name: text,
+      searchable: false,
+      render: () => undefined,
+    });
+    const items: SettingDefinitionItem[] = [];
+    items.push(
+      para(
+        s.locked
+          ? "Stored data needs recovery."
+          : s.error
+            ? "Save failed: " + s.error
+            : s.pending
+              ? "Saving…"
+              : "Library saved.",
+      ),
+    );
+    if (s.locked && s.raw === undefined) {
+      items.push(
+        para(
+          "Back up and repair data.json in the configured plugin folder, then reload.",
+        ),
+      );
+      return items;
+    }
+    items.push({
+      name: "Export library",
+      render: (setting) => {
+        setting.addButton((b) =>
+          b
+            .setButtonText("Export JSON")
+            .onClick(() =>
+              download(
+                "argument-library.json",
+                s.locked ? JSON.stringify(s.raw, null, 2) : exportData(s.value),
+              ),
+            ),
         );
-      return;
+      },
+    });
+    if (s.locked) {
+      items.push({
+        name: "Recover original data",
+        render: (setting) => {
+          setting.addButton((b) =>
+            b.setButtonText("Export and reset").onClick(async () => {
+              if (
+                !(await confirmWithModal(
+                  this.app,
+                  "Export the preserved data, then reset the personal library?",
+                  "Export and reset",
+                ))
+              )
+                return;
+              download(
+                "argument-library-recovery.json",
+                JSON.stringify(s.raw, null, 2),
+              );
+              s.locked = false;
+              await s.update(initial());
+              this.update();
+            }),
+          );
+        },
+      });
+      return items;
     }
     if (s.error)
-      new Setting(root).setName("Pending changes").addButton((b) =>
-        b.setButtonText("Retry save").onClick(async () => {
-          await s.flush();
-          this.update();
-        }),
-      );
-    new Setting(root).setName("License").setHeading();
+      items.push({
+        name: "Pending changes",
+        render: (setting) => {
+          setting.addButton((b) =>
+            b.setButtonText("Retry save").onClick(async () => {
+              await s.flush();
+              this.update();
+            }),
+          );
+        },
+      });
+    const license: SettingGroupItem[] = [];
     if (this.note) {
-      root.createEl("p", { text: this.note, attr: { role: "status" } });
+      license.push(para(this.note));
       this.note = "";
     }
     if (s.value.vestedIds && !s.value.legacy) {
-      root.createEl("p", {
-        text: "You own part of this library: after 12 months subscribed, the entries in the library at that point became yours permanently and stay unlocked even without a subscription. Entries added after that date are the only ones a subscription unlocks.",
-      });
+      license.push(
+        para(
+          "You own part of this library: after 12 months subscribed, the entries in the library at that point became yours permanently and stay unlocked even without a subscription. Entries added after that date are the only ones a subscription unlocks.",
+        ),
+      );
     }
     if (s.value.legacy) {
-      root.createEl("p", {
-        text: "Legacy install: this copy was carried over from the free 1.0 release, so the full original library (all 240 entries) is unlocked here permanently, no key needed. Entries added in later releases are part of the paid unlock.",
-      });
+      license.push(
+        para(
+          "Legacy install: this copy was carried over from the free 1.0 release, so the full original library (all 240 entries) is unlocked here permanently, no key needed. Entries added in later releases are part of the paid unlock.",
+        ),
+      );
     } else if (s.value.license) {
       const lic = s.value.license;
-      root.createEl("p", {
-        text:
+      license.push(
+        para(
           "Full library unlocked on your subscription. License key " +
-          maskKey(lic.key) +
-          (lic.expiresAt
-            ? ", current period runs through " + lic.expiresAt.slice(0, 10) + "."
-            : ".") +
-          (lic.validatedAt
-            ? " Last checked " + lic.validatedAt.slice(0, 10) + "."
-            : ""),
-      });
-      new Setting(root)
-        .setName("License actions")
-        .addButton((b) =>
-          b.setButtonText("Re-check license").onClick(async () => {
-            this.note = await this.p.recheckLicense();
-            this.update();
-          }),
-        )
-        .addButton((b) =>
-          b.setButtonText("Remove license").onClick(async () => {
-            await this.p.removeLicense();
-            this.note =
-              "License removed from this device. The starter library and your personal entries still work.";
-            this.update();
-          }),
-        );
-    } else {
-      root.createEl("p", {
-        text: "This install runs the free starter library: 60 of the 240 entries, 10 per section, enough to write a full essay. Your personal entries are never gated. A subscription ($3 a month or $30 a year) unlocks all 240 entries plus at least 10 new entries every month, and one license covers your own computers. Subscribe for 12 months in a row and the library as it stands then becomes yours permanently, even if you cancel afterwards.",
-      });
-      let keyInput: HTMLInputElement;
-      new Setting(root)
-        .setName("License key")
-        .setDesc(
-          "Subscribed? Paste the key from your order email. It is checked once against Polar (the only network call this plugin makes), then stored on this device; the library works offline after that.",
-        )
-        .addText((t) => {
-          t.setPlaceholder("Paste license key");
-          keyInput = t.inputEl;
-        })
-        .addButton((b) =>
-          b.setButtonText("Activate").onClick(async () => {
-            this.note = await this.p.activateLicense(keyInput.value);
-            this.update();
-          }),
-        );
-      if (CHECKOUT_URL)
-        new Setting(root)
-          .setName("Subscribe")
-          .addButton((b) =>
-            b.setButtonText("Open the checkout").onClick(() => {
-              window.open(CHECKOUT_URL);
-            }),
-          );
-      else
-        root.createEl("p", {
-          text: "Subscriptions are not open yet. When they open, the checkout link will appear here and on the project page.",
-        });
-      const comp = root.createEl("p");
-      comp.appendText(
-        "Free licenses: students, educators and writing centers, contributors, reviewers, and anyone for whom the price is a genuine hardship can get the full library free. ",
+            maskKey(lic.key) +
+            (lic.expiresAt
+              ? ", current period runs through " + lic.expiresAt.slice(0, 10) + "."
+              : ".") +
+            (lic.validatedAt
+              ? " Last checked " + lic.validatedAt.slice(0, 10) + "."
+              : ""),
+        ),
       );
-      comp.createEl("a", {
-        text: "Read the free license policy",
-        href: COMP_POLICY_URL,
+      license.push({
+        name: "License actions",
+        render: (setting) => {
+          setting
+            .addButton((b) =>
+              b.setButtonText("Re-check license").onClick(async () => {
+                this.note = await this.p.recheckLicense();
+                this.update();
+              }),
+            )
+            .addButton((b) =>
+              b.setButtonText("Remove license").onClick(async () => {
+                await this.p.removeLicense();
+                this.note =
+                  "License removed from this device. The starter library and your personal entries still work.";
+                this.update();
+              }),
+            );
+        },
+      });
+    } else {
+      license.push(
+        para(
+          "This install runs the free starter library: 60 of the 240 entries, 10 per section, enough to write a full essay. Your personal entries are never gated. A subscription ($3 a month or $30 a year) unlocks all 240 entries plus at least 10 new entries every month, and one license covers your own computers. Subscribe for 12 months in a row and the library as it stands then becomes yours permanently, even if you cancel afterwards.",
+        ),
+      );
+      license.push({
+        name: "License key",
+        desc: "Subscribed? Paste the key from your order email. It is checked once against Polar (the only network call this plugin makes), then stored on this device; the library works offline after that.",
+        render: (setting) => {
+          let keyInput: HTMLInputElement;
+          setting
+            .addText((t) => {
+              t.setPlaceholder("Paste license key");
+              keyInput = t.inputEl;
+            })
+            .addButton((b) =>
+              b.setButtonText("Activate").onClick(async () => {
+                this.note = await this.p.activateLicense(keyInput.value);
+                this.update();
+              }),
+            );
+        },
+      });
+      if (CHECKOUT_URL)
+        license.push({
+          name: "Subscribe",
+          render: (setting) => {
+            setting.addButton((b) =>
+              b.setButtonText("Open the checkout").onClick(() => {
+                window.open(CHECKOUT_URL);
+              }),
+            );
+          },
+        });
+      else
+        license.push(
+          para(
+            "Subscriptions are not open yet. When they open, the checkout link will appear here and on the project page.",
+          ),
+        );
+      license.push({
+        name: "Free license policy",
+        desc: "Free licenses: students, educators and writing centers, contributors, reviewers, and anyone for whom the price is a genuine hardship can get the full library free.",
+        render: (setting) => {
+          setting.descEl.appendText(" ");
+          setting.descEl.createEl("a", {
+            text: "Read the free license policy",
+            href: COMP_POLICY_URL,
+          });
+        },
       });
     }
-    const file = root
-      .createEl("label", {
-        text: "Import personal library (JSON, maximum 2 MiB)",
-      })
-      .createEl("input", {
-        type: "file",
-        attr: { accept: ".json,application/json" },
-      });
-    const preview = root.createDiv();
-    file.onchange = async () => {
-      preview.empty();
-      try {
-        const f = file.files?.[0];
-        if (!f) return;
-        if (f.size > limit) throw Error("File exceeds 2 MiB.");
-        const raw = await f.text();
-        const rev = s.version;
-        const plan = planImport(raw, s.value, this.p.bundled);
-        preview.createEl("p", {
-          text:
-            plan.adds.length +
-            " additions, " +
-            plan.conflicts.length +
-            " conflicting IDs. Unknown favorites: " +
-            (plan.unknown.join(", ") || "none"),
+    items.push({ type: "group", heading: "License", items: license });
+    items.push({
+      name: "Import personal library (JSON, maximum 2 MiB)",
+      render: (setting) => {
+        const file = setting.controlEl.createEl("input", {
+          type: "file",
+          attr: { accept: ".json,application/json" },
         });
-        const label = preview.createEl("label", {
-          text: "Replace conflicting personal IDs",
-        });
-        const replace = label.createEl("input", { type: "checkbox" });
-        preview.createEl("button", { text: "Apply import" }).onclick =
-          async () => {
-            if (rev !== s.version) {
-              new Notice("Library changed. Select the file again.");
-              return;
-            }
-            await s.update(plan.merge(replace.checked));
-            this.update();
-          };
-      } catch (err) {
-        preview.setText(String(err));
-      }
-    };
+        const preview = setting.controlEl.createDiv();
+        file.onchange = async () => {
+          preview.empty();
+          try {
+            const f = file.files?.[0];
+            if (!f) return;
+            if (f.size > limit) throw Error("File exceeds 2 MiB.");
+            const raw = await f.text();
+            const rev = s.version;
+            const plan = planImport(raw, s.value, this.p.bundled);
+            preview.createEl("p", {
+              text:
+                plan.adds.length +
+                " additions, " +
+                plan.conflicts.length +
+                " conflicting IDs. Unknown favorites: " +
+                (plan.unknown.join(", ") || "none"),
+            });
+            const label = preview.createEl("label", {
+              text: "Replace conflicting personal IDs",
+            });
+            const replace = label.createEl("input", { type: "checkbox" });
+            preview.createEl("button", { text: "Apply import" }).onclick =
+              async () => {
+                if (rev !== s.version) {
+                  new Notice("Library changed. Select the file again.");
+                  return;
+                }
+                await s.update(plan.merge(replace.checked));
+                this.update();
+              };
+          } catch (err) {
+            preview.setText(String(err));
+          }
+        };
+      },
+    });
+    return items;
   }
 }
-
