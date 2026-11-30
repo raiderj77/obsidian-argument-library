@@ -15,7 +15,9 @@ const API='https://api.polar.sh/v1/customer-portal/license-keys';
 
 export interface Access {legacy:boolean;license?:LicenseState;vested?:ReadonlySet<string>}
 export const starterIds=new Set<string>(starter.ids);
-// Entry IDs added to the bundled library after the original 240 shipped.
+// Entry IDs added to the bundled library after the original 240 shipped:
+// the 48 Classic Moves expansion entries (in library.json, 1.3.0) and the
+// 38 Academic introductions templates (in introductions.json, 1.5.0).
 // A Legacy install keeps the library it already had (the original entries)
 // permanently; additions were never part of that library, so they join the
 // subscription unlock like any other non-starter entry.

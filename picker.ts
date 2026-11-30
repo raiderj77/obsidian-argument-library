@@ -9,6 +9,10 @@ import {
 } from "./core";
 import { problem, insert, insertText, type Target } from "./target";
 import type { BankEntry } from "./bank";
+import {
+  INTRODUCTION_SECTION,
+  INTRODUCTION_SUBHEADING,
+} from "./introductions";
 import { confirmWithModal } from "./personal";
 import { DEFAULT_GROUP, type PassageHit, type RefDoc } from "./references";
 export interface Host {
@@ -228,12 +232,20 @@ export class Picker {
       fav.setAttr("aria-pressed", String(filter.favorites));
       this.matches = results(host.entries(), filter, host.favorites());
       this.idx = Math.min(this.idx, Math.max(0, this.matches.length - 1));
-      const grouped=filter.section==="Transitions"&&!filter.query.trim();
+      // Two sections browse by group with no query: Transitions by
+      // relationship group, and the Introduction section by move group
+      // (Orient, Problem / Question, What's at Stake, Thesis last), the
+      // order taxonomy.groups lists them in.
+      const grouped =
+        (filter.section === "Transitions" ||
+          filter.section === INTRODUCTION_SECTION) &&
+        !filter.query.trim();
       if(grouped)this.matches.sort((a,b)=>taxonomy.groups.indexOf(a.group||"")-taxonomy.groups.indexOf(b.group||""));
       const focused=list.contains(activeDocument.activeElement);
       list.empty();
       preview.empty();
       this.matches.forEach((e, i) => {
+        if(grouped&&filter.section===INTRODUCTION_SECTION&&!i)list.createEl("strong",{text:INTRODUCTION_SUBHEADING});
         if(grouped&&(!i||this.matches[i-1].group!==e.group))list.createEl("strong",{text:e.group||"Other transitions"});
         const b = action(list, host.locked(e) ? e.title + " (locked)" : e.title, () => {
           this.idx = i;

@@ -5,7 +5,8 @@
     "Body paragraph topic sentences",
     "Body paragraph frameworks",
     "Conclusions",
-    "Transitions"
+    "Transitions",
+    "Introduction"
   ],
   "purposes": [
     "Context",
@@ -31,7 +32,11 @@
     "Concession",
     "Emphasis",
     "Sequence",
-    "Conclusion"
+    "Conclusion",
+    "Orient",
+    "Problem / Question",
+    "What's at Stake",
+    "Thesis"
   ],
   "aliases": {
     "Disagreement": [

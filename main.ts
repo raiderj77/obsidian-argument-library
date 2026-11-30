@@ -32,6 +32,7 @@ import {
   validateBank,
   type BankEntry,
 } from "./bank";
+import { introductionEntries } from "./introductions";
 import { taxonomy } from "./core";
 import {
   DEFAULT_GROUP,
@@ -95,7 +96,10 @@ class LibraryView extends ItemView {
 export default class ArgumentLibrary extends Plugin {
   target: Target = null;
   filter = clear();
-  bundled: Entry[] = data.entries;
+  // The bundled library: library.json (288 entries through 1.4.0) plus
+  // the Academic introductions set, merged here so search, gating,
+  // vesting snapshots and import validation all see one collection.
+  bundled: Entry[] = [...data.entries, ...introductionEntries];
   wordBank: BankEntry[] = bankEntries;
   modalPicker?: Picker;
   dialogs = new Set<Modal>();
@@ -407,7 +411,7 @@ export default class ArgumentLibrary extends Plugin {
       name: "Create personal template",
       callback: () => this.edit(),
     });
-    validate(data.entries, "bundled");
+    validate(this.bundled, "bundled");
     validateBank(bankEntries);
     this.registerView(TYPE, (l) => new LibraryView(l, this));
     const w = this.app.workspace;

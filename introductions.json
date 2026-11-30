@@ -1,0 +1,792 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "bundled:introduction-orient-01",
+   "title": "Why the topic matters",
+   "section": "Introduction",
+   "purposes": [
+    "Context",
+    "Significance"
+   ],
+   "aliases": [
+    "why the topic matters",
+    "academic introductions"
+   ],
+   "body": "[Topic] is an important issue because...",
+   "placeholders": [
+    {
+     "token": "[Topic]",
+     "label": "Topic"
+    }
+   ],
+   "guidance": "Open by naming the topic and the first reason it deserves attention.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-02",
+   "title": "One important aspect",
+   "section": "Introduction",
+   "purposes": [
+    "Context"
+   ],
+   "aliases": [
+    "one important aspect",
+    "academic introductions"
+   ],
+   "body": "One important aspect of [topic] is...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Narrow the topic to the single aspect the essay will actually examine.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-03",
+   "title": "An issue surrounding the topic",
+   "section": "Introduction",
+   "purposes": [
+    "Context"
+   ],
+   "aliases": [
+    "an issue surrounding the topic",
+    "academic introductions"
+   ],
+   "body": "One issue surrounding [topic] is...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Point at the live issue around the topic without settling it yet.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-04",
+   "title": "Where discussions focus",
+   "section": "Introduction",
+   "purposes": [
+    "Context"
+   ],
+   "aliases": [
+    "where discussions focus",
+    "academic introductions"
+   ],
+   "body": "Discussions about [topic] often focus on...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Say where the existing discussion concentrates, so the essay can join it or redirect it.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-05",
+   "title": "How people view the topic",
+   "section": "Introduction",
+   "purposes": [
+    "Context",
+    "Summarizing another view"
+   ],
+   "aliases": [
+    "how people view the topic",
+    "academic introductions"
+   ],
+   "body": "People often view [topic] as...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "State the common way the topic is seen before the essay complicates it.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-06",
+   "title": "A common belief",
+   "section": "Introduction",
+   "purposes": [
+    "Context",
+    "Summarizing another view"
+   ],
+   "aliases": [
+    "a common belief",
+    "academic introductions"
+   ],
+   "body": "A common belief about [topic] is that...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Put the widely held belief on the table; the essay can test it later.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-07",
+   "title": "One way to understand it",
+   "section": "Introduction",
+   "purposes": [
+    "Context",
+    "Interpretation"
+   ],
+   "aliases": [
+    "one way to understand it",
+    "academic introductions"
+   ],
+   "body": "One way to understand [topic] is...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Offer a lens for the topic that the rest of the introduction will use.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-08",
+   "title": "Who the topic affects",
+   "section": "Introduction",
+   "purposes": [
+    "Context"
+   ],
+   "aliases": [
+    "who the topic affects",
+    "academic introductions"
+   ],
+   "body": "[Topic] affects [people/group/community] by...",
+   "placeholders": [
+    {
+     "token": "[Topic]",
+     "label": "Topic"
+    },
+    {
+     "token": "[people/group/community]",
+     "label": "people/group/community"
+    }
+   ],
+   "guidance": "Name who is affected and how, to ground the topic in real stakes.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-09",
+   "title": "What to recognize first",
+   "section": "Introduction",
+   "purposes": [
+    "Context"
+   ],
+   "aliases": [
+    "what to recognize first",
+    "academic introductions"
+   ],
+   "body": "When considering [topic], it is important to recognize...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Flag the thing a reader must recognize before the argument can start.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-orient-10",
+   "title": "When the issue sharpens",
+   "section": "Introduction",
+   "purposes": [
+    "Context",
+    "Significance"
+   ],
+   "aliases": [
+    "when the issue sharpens",
+    "academic introductions"
+   ],
+   "body": "The issue of [topic] becomes especially important when...",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    }
+   ],
+   "guidance": "Show the condition that makes the issue urgent rather than routine.",
+   "origin": "bundled",
+   "group": "Orient"
+  },
+  {
+   "id": "bundled:introduction-problem-01",
+   "title": "The question this raises",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "the question this raises",
+    "academic introductions"
+   ],
+   "body": "However, this raises an important question...",
+   "placeholders": [],
+   "guidance": "Turn from the setup to the open question the essay will answer.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-02",
+   "title": "A problem with this view",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "a problem with this view",
+    "academic introductions"
+   ],
+   "body": "One problem with this perspective is...",
+   "placeholders": [],
+   "guidance": "Name the first concrete problem with the perspective just described.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-03",
+   "title": "What remains unclear",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "what remains unclear",
+    "academic introductions"
+   ],
+   "body": "What remains unclear is...",
+   "placeholders": [],
+   "guidance": "Point at the gap in what is known or agreed.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-04",
+   "title": "What is often overlooked",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "what is often overlooked",
+    "academic introductions"
+   ],
+   "body": "What is often overlooked is...",
+   "placeholders": [],
+   "guidance": "Surface the factor the usual discussion leaves out.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-05",
+   "title": "What the view cannot explain",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "what the view cannot explain",
+    "academic introductions"
+   ],
+   "body": "This perspective does not fully explain...",
+   "placeholders": [],
+   "guidance": "Show the limit of the current perspective by what it fails to explain.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-06",
+   "title": "What it does not account for",
+   "section": "Introduction",
+   "purposes": [
+    "Concession and qualification",
+    "Limitations"
+   ],
+   "aliases": [
+    "what it does not account for",
+    "academic introductions"
+   ],
+   "body": "Although this may be true, it does not account for...",
+   "placeholders": [],
+   "guidance": "Concede the partial truth, then name what it leaves unaccounted for.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-07",
+   "title": "When it gets complicated",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "when it gets complicated",
+    "academic introductions"
+   ],
+   "body": "The issue becomes more complicated when we consider...",
+   "placeholders": [],
+   "guidance": "Add the consideration that makes a simple answer impossible.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-08",
+   "title": "What a closer look reveals",
+   "section": "Introduction",
+   "purposes": [
+    "Interpretation"
+   ],
+   "aliases": [
+    "what a closer look reveals",
+    "academic introductions"
+   ],
+   "body": "A closer examination reveals that...",
+   "placeholders": [],
+   "guidance": "Promise the payoff of examining the topic more closely.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-09",
+   "title": "Whether it holds",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "whether it holds",
+    "academic introductions"
+   ],
+   "body": "This raises the question of whether...",
+   "placeholders": [],
+   "guidance": "Pose the yes-or-no question the thesis will answer.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-problem-10",
+   "title": "The challenge",
+   "section": "Introduction",
+   "purposes": [
+    "Limitations"
+   ],
+   "aliases": [
+    "the challenge",
+    "academic introductions"
+   ],
+   "body": "The challenge, however, is...",
+   "placeholders": [],
+   "guidance": "State the difficulty the essay has to work through.",
+   "origin": "bundled",
+   "group": "Problem / Question"
+  },
+  {
+   "id": "bundled:introduction-stakes-01",
+   "title": "Why this matters",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "why this matters",
+    "academic introductions"
+   ],
+   "body": "This matters because...",
+   "placeholders": [],
+   "guidance": "Give the plain reason the question is worth the reader’s time.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-02",
+   "title": "Why the distinction matters",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "why the distinction matters",
+    "academic introductions"
+   ],
+   "body": "This distinction is important because...",
+   "placeholders": [],
+   "guidance": "Explain why a distinction just drawn changes anything.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-03",
+   "title": "What we may overlook",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "what we may overlook",
+    "academic introductions"
+   ],
+   "body": "Without considering [X], we may overlook...",
+   "placeholders": [
+    {
+     "token": "[X]",
+     "label": "X"
+    }
+   ],
+   "guidance": "Warn what gets missed if a factor is left out of the analysis.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-04",
+   "title": "What understanding helps",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "what understanding helps",
+    "academic introductions"
+   ],
+   "body": "Understanding this issue can help us...",
+   "placeholders": [],
+   "guidance": "Name the practical gain from understanding the issue.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-05",
+   "title": "What examining explains",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "what examining explains",
+    "academic introductions"
+   ],
+   "body": "Examining this question can help explain...",
+   "placeholders": [],
+   "guidance": "Tie the essay’s question to something larger it can explain.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-06",
+   "title": "How understanding affects us",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "how understanding affects us",
+    "academic introductions"
+   ],
+   "body": "How we understand this issue can affect...",
+   "placeholders": [],
+   "guidance": "Show that the way the issue is understood changes real outcomes.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-07",
+   "title": "How a closer look changes thinking",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "how a closer look changes thinking",
+    "academic introductions"
+   ],
+   "body": "Looking more closely at this issue may change how we think about...",
+   "placeholders": [],
+   "guidance": "Suggest the essay may change how the reader thinks about the issue.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-08",
+   "title": "The cost of ignoring it",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "the cost of ignoring it",
+    "academic introductions"
+   ],
+   "body": "Ignoring this issue may lead to...",
+   "placeholders": [],
+   "guidance": "State the consequence of leaving the issue unexamined.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-09",
+   "title": "Beyond the immediate issue",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "beyond the immediate issue",
+    "academic introductions"
+   ],
+   "body": "The importance of this issue extends beyond [X] because...",
+   "placeholders": [
+    {
+     "token": "[X]",
+     "label": "X"
+    }
+   ],
+   "guidance": "Widen the stakes past the immediate case.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-stakes-10",
+   "title": "Not simply one thing",
+   "section": "Introduction",
+   "purposes": [
+    "Significance"
+   ],
+   "aliases": [
+    "not simply one thing",
+    "academic introductions"
+   ],
+   "body": "What is at stake is not simply [X], but [Y].",
+   "placeholders": [
+    {
+     "token": "[X]",
+     "label": "X"
+    },
+    {
+     "token": "[Y]",
+     "label": "Y"
+    }
+   ],
+   "guidance": "Reframe the stakes: what looks like one thing is really another.",
+   "origin": "bundled",
+   "group": "What's at Stake"
+  },
+  {
+   "id": "bundled:introduction-thesis-01",
+   "title": "This essay argues",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position"
+   ],
+   "aliases": [
+    "this essay argues",
+    "academic introductions"
+   ],
+   "body": "This essay argues that [claim].",
+   "placeholders": [
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "State the claim the whole essay will defend. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-02",
+   "title": "I argue",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position"
+   ],
+   "aliases": [
+    "i argue",
+    "academic introductions"
+   ],
+   "body": "I argue that [claim].",
+   "placeholders": [
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "Use the first person when the essay owns the argument directly. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-03",
+   "title": "This essay demonstrates",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position"
+   ],
+   "aliases": [
+    "this essay demonstrates",
+    "academic introductions"
+   ],
+   "body": "This essay demonstrates that [claim].",
+   "placeholders": [
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "Promise demonstration, not just assertion; the body has to deliver it. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-04",
+   "title": "Ultimately",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position"
+   ],
+   "aliases": [
+    "ultimately",
+    "academic introductions"
+   ],
+   "body": "Ultimately, [claim].",
+   "placeholders": [
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "Compress the claim into a single closing sentence. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-05",
+   "title": "Concede, then claim",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position",
+    "Concession and qualification"
+   ],
+   "aliases": [
+    "concede, then claim",
+    "academic introductions"
+   ],
+   "body": "Although [opposing or different perspective], [your claim].",
+   "placeholders": [
+    {
+     "token": "[opposing or different perspective]",
+     "label": "opposing or different perspective"
+    },
+    {
+     "token": "[your claim]",
+     "label": "your claim"
+    }
+   ],
+   "guidance": "Concede the other perspective, then land your claim against it. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-06",
+   "title": "Against the common view",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position",
+    "Disagreement"
+   ],
+   "aliases": [
+    "against the common view",
+    "academic introductions"
+   ],
+   "body": "Rather than viewing [topic] as [common view], this essay argues that [your view].",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    },
+    {
+     "token": "[common view]",
+     "label": "common view"
+    },
+    {
+     "token": "[your view]",
+     "label": "your view"
+    }
+   ],
+   "guidance": "Reject the common view explicitly before stating yours. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-07",
+   "title": "What examination demonstrates",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position"
+   ],
+   "aliases": [
+    "what examination demonstrates",
+    "academic introductions"
+   ],
+   "body": "A closer examination of [topic] demonstrates that [claim].",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    },
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "Let the examination carry the claim: the thesis reports what looking closely shows. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  },
+  {
+   "id": "bundled:introduction-thesis-08",
+   "title": "What understanding requires",
+   "section": "Introduction",
+   "purposes": [
+    "Stating a position"
+   ],
+   "aliases": [
+    "what understanding requires",
+    "academic introductions"
+   ],
+   "body": "Understanding [topic] requires recognizing that [claim].",
+   "placeholders": [
+    {
+     "token": "[topic]",
+     "label": "topic"
+    },
+    {
+     "token": "[claim]",
+     "label": "claim"
+    }
+   ],
+   "guidance": "Frame the claim as the recognition the reader needs. Place it last in the introduction.",
+   "origin": "bundled",
+   "group": "Thesis"
+  }
+ ]
+}
