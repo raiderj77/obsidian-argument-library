@@ -1,8 +1,8 @@
 import {clear,taxonomy,validate,type Entry,type Filter} from './core';
 import {DEFAULT_GROUP,normalizeGroups,type RefDoc} from './references';
 export interface LicenseState {key:string;activationId?:string;validatedAt?:string;expiresAt?:string;grantedAt?:string}
-export interface State {schemaVersion:1;personal:Entry[];favorites:string[];preferences:Filter;license:LicenseState|null;legacy?:boolean;vestedIds?:string[];vestedAt?:string;references:RefDoc[];refGroups:string[]}
-export const initial=():State=>({schemaVersion:1,personal:[],favorites:[],preferences:clear(),license:null,references:[],refGroups:[DEFAULT_GROUP]});
+export interface State {schemaVersion:1;personal:Entry[];favorites:string[];preferences:Filter;license:LicenseState|null;legacy?:boolean;vestedIds?:string[];vestedAt?:string;references:RefDoc[];refGroups:string[];panelPlacement:'side'|'bottom'}
+export const initial=():State=>({schemaVersion:1,personal:[],favorites:[],preferences:clear(),license:null,references:[],refGroups:[DEFAULT_GROUP],panelPlacement:'side'});
 function readReferences(value:unknown):RefDoc[]{
  if(!Array.isArray(value))return[];
  const out:RefDoc[]=[];
@@ -46,7 +46,7 @@ export function read(value:unknown):State {
  const raw=value as Record<string,unknown>;
  const references=readReferences(raw.references);
  const groupNames=Array.isArray(raw.refGroups)?(raw.refGroups as unknown[]).filter((g):g is string=>typeof g==='string'&&!!g):[];
- const out:State={schemaVersion:1,personal:s.personal,favorites:[...new Set(s.favorites)],preferences:{query:p.query,section:p.section,purpose:p.purpose,favorites:p.favorites},license:readLicense(s.license),references,refGroups:normalizeGroups(groupNames,references)};
+ const out:State={schemaVersion:1,personal:s.personal,favorites:[...new Set(s.favorites)],preferences:{query:p.query,section:p.section,purpose:p.purpose,favorites:p.favorites},license:readLicense(s.license),references,refGroups:normalizeGroups(groupNames,references),panelPlacement:raw.panelPlacement==='bottom'?'bottom':'side'};
  if(s.legacy===true)out.legacy=true;
  if(Array.isArray(s.vestedIds)&&s.vestedIds.every(id=>typeof id==='string'))out.vestedIds=[...new Set(s.vestedIds)];
  if(typeof s.vestedAt==='string')out.vestedAt=s.vestedAt;
@@ -56,8 +56,9 @@ export function read(value:unknown):State {
 // legacy and vested status belong to one install, so none of them is ever
 // written into an export. Reference documents stay out too: they are the
 // writer's own source materials, kept in this device's data file, not part
-// of the template exchange format.
-export function exportData(s:State){const{license,legacy,vestedIds,vestedAt,references,refGroups,...rest}=s;return JSON.stringify({...rest,exportVersion:1,bundledVersion:1},null,2)}
+// of the template exchange format. Panel placement is a device-local
+// display preference and stays out for the same reason.
+export function exportData(s:State){const{license,legacy,vestedIds,vestedAt,references,refGroups,panelPlacement,...rest}=s;return JSON.stringify({...rest,exportVersion:1,bundledVersion:1},null,2)}
 interface ExportEnvelope {exportVersion?:unknown;bundledVersion?:unknown}
 export function planImport(raw:string,state:State,bundled:Entry[]){
  if(new TextEncoder().encode(raw).length>limit)throw Error('Maximum size is 2 MiB.');

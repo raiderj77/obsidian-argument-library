@@ -40,6 +40,15 @@ export function entryLocked(e:Entry,a:Access){
 // holds no marker, so for it the bank stays subscription content.
 export const BANK_VEST_ID='bank:word-bank';
 export const bankLocked=(a:Access)=>!a.license&&!a.vested?.has(BANK_VEST_ID);
+// The paraphrase library (paraphrases.json, shipped in 1.6.0) follows the
+// word bank's rule exactly: subscription content beyond its free slice,
+// never part of what a Legacy install already held, and covered by
+// vesting through its own marker, snapshotted alongside the bank marker
+// in maybeVest for installs that earn vesting while running 1.6.0 or
+// later. An install that vested earlier holds no marker, so for it the
+// paraphrase library beyond the free slice stays subscription content.
+export const PARAPHRASE_VEST_ID='paraphrase:library';
+export const paraphraseLocked=(a:Access)=>!a.license&&!a.vested?.has(PARAPHRASE_VEST_ID);
 // Rent-to-own vesting: 12 months after the first grant, the library as it
 // stands vests to the subscriber permanently. The clock lives in grantedAt,
 // set at activation and preserved across re-checks; a definitive rejection

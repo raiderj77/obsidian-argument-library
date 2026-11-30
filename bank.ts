@@ -39,3 +39,19 @@ export function searchBank(entries:BankEntry[],query:string):BankEntry[]{
   return score<0?[]:[{e,score}];
  }).sort((a,b)=>b.score-a.score||bankRegisters.indexOf(a.e.register)-bankRegisters.indexOf(b.e.register)||a.e.headword.localeCompare(b.e.headword,'en')).slice(0,20).map(r=>r.e);
 }
+// The Synonyms lead action's data path: every bank entry that belongs to
+// one selected word. An exact headword match returns all of that
+// headword's entries (a headword can live in both registers and in
+// several meaning groups, and all of them are offered). When the selected
+// word is itself an alternative, the entries holding it as an alternative
+// are returned instead, so the writer still lands on the full set for the
+// underlying headword group. Matching is exact and case-insensitive on
+// purpose: a dropdown of synonyms must never guess at near words.
+export function bankForWord(entries:BankEntry[],word:string):BankEntry[]{
+ const q=word.trim().toLowerCase();
+ if(!q)return [];
+ const order=(a:BankEntry,b:BankEntry)=>bankRegisters.indexOf(a.register)-bankRegisters.indexOf(b.register)||a.group.localeCompare(b.group,'en')||a.headword.localeCompare(b.headword,'en');
+ const byHead=entries.filter(e=>e.headword.toLowerCase()===q);
+ if(byHead.length)return byHead.sort(order);
+ return entries.filter(e=>e.alternatives.some(a=>a.toLowerCase()===q)).sort(order);
+}

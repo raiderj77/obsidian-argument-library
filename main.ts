@@ -16,7 +16,9 @@ import { Store, isLegacyData, type LicenseState } from "./storage";
 import {
   entryLocked,
   bankLocked as bankIsLocked,
+  paraphraseLocked as paraphraseIsLocked,
   BANK_VEST_ID,
+  PARAPHRASE_VEST_ID,
   validateKey,
   settleRecheck,
   vestingEarned,
@@ -28,10 +30,19 @@ import {
 import { EditModal, LibrarySettings, confirmWithModal } from "./personal";
 import {
   bankEntries,
+  bankForWord,
   searchBank,
   validateBank,
   type BankEntry,
 } from "./bank";
+import {
+  paraphraseEntries,
+  paraphraseEntryLocked,
+  matchParaphrase,
+  validateParaphrases,
+  type ParaphraseEntry,
+  type ParaphraseMatch,
+} from "./paraphrases";
 import { introductionEntries } from "./introductions";
 import { taxonomy } from "./core";
 import {
@@ -43,6 +54,7 @@ import {
   deleteGroup as deleteRefGroup,
   renameGroup as renameRefGroup,
   type PassageHit,
+  type RefDoc,
 } from "./references";
 const TYPE = "argument-library-browser";
 // The only network call this plugin ever makes: license activation and the
@@ -91,6 +103,19 @@ class LibraryView extends ItemView {
       () => {},
       true,
     );
+    // Placement toggle: the panel lives in the side panel or lowered at
+    // the bottom of the page, and this header action moves it. The icon
+    // names the destination, the title says it in words.
+    const place = this.plugin.store.value.panelPlacement;
+    this.addAction(
+      place === "side" ? "panel-bottom" : "panel-right",
+      place === "side"
+        ? "Move panel to the bottom of the page"
+        : "Move panel to the side",
+      () => {
+        void this.plugin.togglePlacement();
+      },
+    );
   }
 }
 export default class ArgumentLibrary extends Plugin {
@@ -113,7 +138,7 @@ export default class ArgumentLibrary extends Plugin {
         new Notice(
           "Argument Library: " +
             this.store.error +
-            " — retry or export in settings.",
+            ": retry or export in settings.",
         );
     },
   );
@@ -141,7 +166,7 @@ export default class ArgumentLibrary extends Plugin {
     if (s.vestedIds || s.legacy || !vestingEarned(license, new Date())) return;
     await this.store.update({
       ...s,
-      vestedIds: [...this.bundled.map((e) => e.id), BANK_VEST_ID],
+      vestedIds: [...this.bundled.map((e) => e.id), BANK_VEST_ID, PARAPHRASE_VEST_ID],
       vestedAt: new Date().toISOString(),
     });
   }
@@ -246,7 +271,7 @@ export default class ArgumentLibrary extends Plugin {
     return searchPassages(this.store.value.references, query);
   }
   passageText(hit: PassageHit) {
-    return hit.passage + "\n\n(Source: " + hit.title + " — " + hit.fileName + ")";
+    return hit.passage + "\n\n(Source: " + hit.title + ", " + hit.fileName + ")";
   }
   // The word bank: bundled vocabulary, gated by the subscription like the
   // addition entries (see bankLocked in licensing.ts).
@@ -255,6 +280,54 @@ export default class ArgumentLibrary extends Plugin {
   }
   bankLocked() {
     return bankIsLocked(this.access());
+  }
+  // The Synonyms lead action: every bank entry for one selected word.
+  bankWord(word: string) {
+    return bankForWord(this.wordBank, word);
+  }
+  // The paraphrase library: bundled phrases with written rewordings,
+  // matched against the current selection. Beyond its free slice it is
+  // gated like the word bank (see paraphraseLocked in licensing.ts).
+  paraphrases: ParaphraseEntry[] = paraphraseEntries;
+  paraphraseMatch(selection: string): ParaphraseMatch | null {
+    return matchParaphrase(this.paraphrases, selection);
+  }
+  paraphraseLockedEntry(e: ParaphraseEntry) {
+    return paraphraseEntryLocked(
+      e,
+      this.paraphrases,
+      paraphraseIsLocked(this.access()),
+    );
+  }
+  // The existing library entries written for putting a source into one's
+  // own words; offered honestly when a selection is not in the paraphrase
+  // library yet.
+  paraphraseFrames() {
+    return this.bundled.filter((e) =>
+      e.purposes.includes("Quotation or paraphrase"),
+    );
+  }
+  // Panel placement: "side" is the right sidebar, "bottom" is a leaf in a
+  // horizontal split under the editor. The choice is stored on this
+  // device and moving the panel recreates the view; the filter and the
+  // captured editor target live on the plugin and survive the move.
+  placement() {
+    return this.store.value.panelPlacement;
+  }
+  async setPlacement(p: "side" | "bottom") {
+    if (this.store.value.panelPlacement !== p) {
+      if (!this.mutable()) return;
+      await this.store.update({ ...this.store.value, panelPlacement: p });
+    }
+    if (this.app.workspace.getLeavesOfType(TYPE).length) {
+      for (const l of this.app.workspace.getLeavesOfType(TYPE)) l.detach();
+      await this.open();
+    }
+  }
+  async togglePlacement() {
+    await this.setPlacement(
+      this.store.value.panelPlacement === "side" ? "bottom" : "side",
+    );
   }
   async importFiles(files: File[]) {
     if (!this.mutable()) return;
@@ -281,11 +354,29 @@ export default class ArgumentLibrary extends Plugin {
       new Notice(
         "Imported " +
           added +
-          " reference document" +
+          " document" +
           (added === 1 ? "" : "s") +
-          ". Type in the search box to cross-reference them while you write.",
+          " as your own material. It stays on this device; search the panel to cross-reference it, or open it as a note from the list below to work on it directly.",
       );
     }
+  }
+  // Turns an imported document into an ordinary vault note, so the
+  // writer can edit their own work with the panel's tools over it, the
+  // same as any other note. The imported copy in the data file is left
+  // untouched; the note is a separate file from this moment on.
+  async openAsNote(doc: RefDoc) {
+    const base =
+      doc.title.replace(/[\\/:*?"<>|]/g, "").trim() || "Imported writing";
+    let path = base + ".md";
+    for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++)
+      path = base + " " + i + ".md";
+    const file = await this.app.vault.create(path, doc.text);
+    await this.app.workspace.getLeaf(false).openFile(file);
+    new Notice(
+      "Opened " +
+        path +
+        " as a note. Edits there are yours and do not change the imported copy.",
+    );
   }
   refDocs() {
     return this.store.value.references;
@@ -413,6 +504,7 @@ export default class ArgumentLibrary extends Plugin {
     });
     validate(this.bundled, "bundled");
     validateBank(bankEntries);
+    validateParaphrases(paraphraseEntries);
     this.registerView(TYPE, (l) => new LibraryView(l, this));
     const w = this.app.workspace;
     const current = () => w.getActiveViewOfType(MarkdownView);
@@ -509,7 +601,10 @@ export default class ArgumentLibrary extends Plugin {
     const w = this.app.workspace;
     let l = w.getLeavesOfType(TYPE)[0];
     if (!l) {
-      l = w.getRightLeaf(false)!;
+      l =
+        this.store.value.panelPlacement === "bottom"
+          ? w.getLeaf("split", "horizontal")
+          : w.getRightLeaf(false)!;
       if (!l) {
         new Notice("Open a workspace first.");
         return;

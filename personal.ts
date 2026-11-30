@@ -398,6 +398,26 @@ export class LibrarySettings extends PluginSettingTab {
         },
       });
     }
+    items.push({
+      type: "group",
+      heading: "Panel",
+      items: [
+        {
+          name: "Panel placement",
+          desc: "Side panel keeps the library beside your note. Bottom of the page lowers it into a wide panel under the editor. The toggle in the panel header moves it too.",
+          render: (setting) => {
+            setting.addDropdown((d) => {
+              d.addOption("side", "Side panel");
+              d.addOption("bottom", "Bottom of the page");
+              d.setValue(this.p.store.value.panelPlacement);
+              d.onChange(async (v) => {
+                await this.p.setPlacement(v === "bottom" ? "bottom" : "side");
+              });
+            });
+          },
+        },
+      ],
+    });
     items.push({ type: "group", heading: "License", items: license });
     items.push({
       name: "Import personal library (JSON, maximum 2 MiB)",

@@ -10,6 +10,12 @@ import {
 import { problem, insert, insertText, type Target } from "./target";
 import type { BankEntry } from "./bank";
 import {
+  firstPlaceholder,
+  locatePhrase,
+  type ParaphraseEntry,
+  type ParaphraseMatch,
+} from "./paraphrases";
+import {
   INTRODUCTION_SECTION,
   INTRODUCTION_SUBHEADING,
 } from "./introductions";
@@ -30,6 +36,11 @@ export interface Host {
   passageText(hit: PassageHit): string;
   bankHits(query: string): BankEntry[];
   bankLocked(): boolean;
+  bankWord(word: string): BankEntry[];
+  paraphraseMatch(selection: string): ParaphraseMatch | null;
+  paraphraseLockedEntry(e: ParaphraseEntry): boolean;
+  paraphraseFrames(): Entry[];
+  openAsNote(d: RefDoc): void;
   importFiles(files: File[]): void;
   refDocs(): RefDoc[];
   refGroups(): string[];
@@ -55,6 +66,25 @@ export class Picker {
     root.empty();
     root.addClass("argument-library");
     const filter = host.filter;
+    // The lead section sits at the top of the panel and is driven by the
+    // current editor selection: Paraphrase first, Synonyms under it. It
+    // holds no text input, so the search box below stays the panel's
+    // first input. Everything else in the panel follows below it.
+    const leadEl = root.createDiv("al-lead");
+    const selectionText = (t: Target): string => {
+      if (!t) return "";
+      const lines = t.value.split("\n");
+      const off = (pos: { line: number; ch: number }) => {
+        let o = 0;
+        for (let i = 0; i < pos.line; i++) o += lines[i].length + 1;
+        return o + pos.ch;
+      };
+      return t.value.slice(off(t.from), off(t.to));
+    };
+    const leadKeyOf = () => {
+      const t = target();
+      return t ? selectionText(t).trim() : "";
+    };
     const input = root.createEl("input", {
       attr: {
         "aria-label": "Search templates",
@@ -116,10 +146,10 @@ export class Picker {
         type: "file",
         accept: ".txt,.md,.markdown,.docx,.pdf",
         multiple: "",
-        "aria-label": "Import reference documents",
+        "aria-label": "Import your writing or reference documents",
       },
     });
-    action(importRow, "Import references", () => fileInput.click());
+    action(importRow, "Import your writing", () => fileInput.click());
     fileInput.onchange = () => {
       if (fileInput.files?.length) host.importFiles([...fileInput.files]);
       fileInput.value = "";
@@ -215,7 +245,148 @@ export class Picker {
         new Notice(String(err));
       }
     };
+    // Paraphrase: picking a rewording replaces the selected phrase with
+    // it. On a contained match the selection is longer than the phrase,
+    // so only the phrase's own span inside the selection is replaced and
+    // the surrounding text is left exactly as written. The first
+    // placeholder in the rewording is selected afterwards, ready to fill
+    // in, the way template insertion behaves.
+    const commitParaphrase = (text: string, m: ParaphraseMatch) => {
+      const t = target();
+      const reason = problem(host.app, t);
+      if (reason) {
+        new Notice(reason);
+        return;
+      }
+      const ed = t!.editor;
+      let from = t!.from,
+        to = t!.to;
+      if (m.kind === "contained") {
+        const loc = locatePhrase(selectionText(t), m.matched);
+        if (!loc) {
+          new Notice(
+            "That phrase could not be located in the selection any more. Select it again.",
+          );
+          return;
+        }
+        const base = ed.posToOffset(t!.from);
+        from = ed.offsetToPos(base + loc.at);
+        to = ed.offsetToPos(base + loc.at + loc.length);
+      }
+      afterInsert();
+      try {
+        const offset = ed.posToOffset(from);
+        ed.transaction({ changes: [{ from, to, text }] }, "argument-library");
+        host.app.workspace.setActiveLeaf(t!.view.leaf, { focus: true });
+        ed.focus();
+        const ph = firstPlaceholder(text);
+        if (ph) {
+          const s = ed.offsetToPos(offset + ph.at);
+          ed.setSelection(s, ed.offsetToPos(offset + ph.at + ph.token.length));
+        } else {
+          const end = ed.offsetToPos(offset + text.length);
+          ed.setSelection(end, end);
+        }
+      } catch (err) {
+        new Notice(String(err));
+      }
+    };
+    // The lead section, rebuilt whenever the selection changes. A
+    // paraphrase miss is stated plainly and answered with the existing
+    // paraphrase frames from the main library; nothing is dressed up as
+    // coverage the library does not have.
+    let lastLeadKey = "";
+    const renderLead = () => {
+      leadEl.empty();
+      const t = target();
+      const sel = t ? selectionText(t).trim() : "";
+      leadEl.createEl("strong", { text: "Paraphrase" });
+      if (!sel) {
+        leadEl.createEl("p", {
+          text: "Select a phrase in your note and its rewordings appear here. The library holds 204 common academic phrases with several rewordings each, and it works entirely offline.",
+        });
+      } else {
+        const m = host.paraphraseMatch(sel);
+        if (!m) {
+          leadEl.createEl("p", {
+            text: "That selection is not in the paraphrase library yet. These frames can still help you put a source into your own words:",
+          });
+          const frames = host.paraphraseFrames();
+          if (frames.length) {
+            const rowEl = leadEl.createDiv("actions");
+            for (const f of frames)
+              action(rowEl, f.title, () => {
+                filter.query = f.title;
+                update();
+              });
+          }
+        } else if (host.paraphraseLockedEntry(m.entry)) {
+          leadEl.createEl("p", { text: "In the library: " + m.entry.base });
+          leadEl.createEl("p", {
+            cls: "al-locked-note",
+            text: "This phrase sits beyond the free slice of the paraphrase library: the first 20 phrases are free, and the full library unlocks with a subscription. Free licenses are available for students, educators, contributors and hardship cases; see the License section in this plugin's settings.",
+          });
+          const rowEl = leadEl.createDiv("actions");
+          action(rowEl, "Unlock the full library", () => host.unlock());
+        } else {
+          leadEl.createEl("p", {
+            text:
+              "In the library: " + m.entry.base + " · " + m.entry.category,
+          });
+          const listEl = leadEl.createDiv("al-para-list");
+          for (const r of m.entry.rewordings)
+            action(listEl, r, () => commitParaphrase(r, m));
+        }
+      }
+      leadEl.createEl("strong", { text: "Synonyms" });
+      if (!sel) {
+        leadEl.createEl("p", {
+          text: "Select a single word and every alternative the word bank holds for it appears here, ready to swap in.",
+        });
+        return;
+      }
+      if (sel.split(/\s+/).length > 3) {
+        leadEl.createEl("p", {
+          text: "Synonyms work on a single word or a short phrase; the current selection runs longer than that.",
+        });
+        return;
+      }
+      const hits = host.bankWord(sel);
+      if (!hits.length) {
+        leadEl.createEl("p", {
+          text: 'The word bank holds no entry for "' + sel + '".',
+        });
+        return;
+      }
+      const locked = host.bankLocked();
+      for (const hit of hits) {
+        const rowEl = leadEl.createDiv("al-bank-row");
+        rowEl.createEl("strong", {
+          text: locked ? hit.headword + " (locked)" : hit.headword,
+        });
+        rowEl.createSpan({ text: hit.register + " · " + hit.group });
+        if (!locked) {
+          const alts = rowEl.createDiv("actions");
+          for (const alt of hit.alternatives)
+            action(alts, alt, () => commitBank(alt));
+          if (hit.note) rowEl.createEl("p", { text: hit.note });
+        }
+      }
+      if (locked) {
+        leadEl.createEl("p", {
+          cls: "al-locked-note",
+          text: "The word bank is part of the full library: 95 headwords with hand-picked alternatives in academic and professional registers. It unlocks with a subscription. Free licenses are available for students, educators, contributors and hardship cases; see the License section in this plugin's settings.",
+        });
+        const rowEl = leadEl.createDiv("actions");
+        action(rowEl, "Unlock the full library", () => host.unlock());
+      }
+    };
     this.status = () => {
+      const k = leadKeyOf();
+      if (k !== lastLeadKey) {
+        lastLeadKey = k;
+        renderLead();
+      }
       if (!primary || selectedLocked || selectedPassage) return;
       const t = target(),
         reason = problem(host.app, t),
@@ -229,6 +400,8 @@ export class Picker {
     this.refresh = () => {
       input.value = filter.query;
       sync.forEach((fn) => fn());
+      lastLeadKey = leadKeyOf();
+      renderLead();
       fav.setAttr("aria-pressed", String(filter.favorites));
       this.matches = results(host.entries(), filter, host.favorites());
       this.idx = Math.min(this.idx, Math.max(0, this.matches.length - 1));
@@ -266,7 +439,7 @@ export class Picker {
         for (const hit of hits) {
           const label =
             hit.title +
-            " — " +
+            " · " +
             (hit.passage.length > 90 ? hit.passage.slice(0, 90) + "…" : hit.passage);
           const b = action(plist, label, () => {
             selectedPassage = hit;
@@ -355,7 +528,7 @@ export class Picker {
           for (const d of inGroup) {
             const docRow = manageEl.createDiv("al-ref-doc");
             docRow.createSpan({
-              text: d.title + " (" + d.fileName + ")" + (d.truncated ? " — first part only, file was very long" : ""),
+              text: d.title + " (" + d.fileName + ")" + (d.truncated ? " : first part only, the file was very long" : ""),
             });
             const sel = docRow.createEl("select", {
               attr: { "aria-label": "Library for " + d.title },
@@ -363,6 +536,7 @@ export class Picker {
             for (const gg of groups) sel.createEl("option", { text: gg, value: gg });
             sel.value = d.group;
             sel.onchange = () => host.moveDoc(d.id, sel.value);
+            action(docRow, "Open as note", () => host.openAsNote(d));
             action(docRow, "Delete", () => {
               void confirmWithModal(
                 host.app,
@@ -375,7 +549,7 @@ export class Picker {
         }
         if (!docs.length)
           manageEl.createEl("p", {
-            text: "No reference documents yet. Drop PDF, Word, TXT or Markdown files on this panel, or use Import references. Supported: .txt, .md, .docx, .pdf (text layer).",
+            text: "Nothing imported yet. Use Import your writing to bring in your own drafts and papers, or drop PDF, Word, TXT or Markdown files on this panel. Imported material stays on this device, its passages become searchable here, and Open as note turns any document into an editable note. Supported: .txt, .md, .docx, .pdf (text layer).",
           });
       };
       if (selectedPassage) {
