@@ -28,6 +28,16 @@ export function entryLocked(e:Entry,a:Access){
  if(a.legacy&&!additionIds.has(e.id))return false;
  return !starterIds.has(e.id);
 }
+// The word bank (bank.json, shipped in 1.4.0) is subscription content the
+// same way the additions are: it was never part of the library a Legacy
+// install already held, so Legacy does not unlock it. Vesting covers it
+// through this marker: maybeVest snapshots it alongside the entry IDs, so
+// an install that earns vesting while running 1.4.0 or later owns the bank
+// with the rest of the library, exactly as the README promises ("the
+// library as it stands at that point"). An install that vested earlier
+// holds no marker, so for it the bank stays subscription content.
+export const BANK_VEST_ID='bank:word-bank';
+export const bankLocked=(a:Access)=>!a.license&&!a.vested?.has(BANK_VEST_ID);
 // Rent-to-own vesting: 12 months after the first grant, the library as it
 // stands vests to the subscriber permanently. The clock lives in grantedAt,
 // set at activation and preserved across re-checks; a definitive rejection

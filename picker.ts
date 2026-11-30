@@ -8,6 +8,7 @@ import {
   type Filter,
 } from "./core";
 import { problem, insert, insertText, type Target } from "./target";
+import type { BankEntry } from "./bank";
 import { confirmWithModal } from "./personal";
 import { DEFAULT_GROUP, type PassageHit, type RefDoc } from "./references";
 export interface Host {
@@ -23,6 +24,8 @@ export interface Host {
   changed(): void;
   passages(query: string): PassageHit[];
   passageText(hit: PassageHit): string;
+  bankHits(query: string): BankEntry[];
+  bankLocked(): boolean;
   importFiles(files: File[]): void;
   refDocs(): RefDoc[];
   refGroups(): string[];
@@ -133,6 +136,7 @@ export class Picker {
     });
     const list = root.createDiv("al-results"),
       passagesEl = root.createDiv("al-passages"),
+      bankEl = root.createDiv("al-bank"),
       preview = root.createDiv(),
       manageEl = manage ? root.createDiv("al-manage") : null;
     let status: HTMLElement,
@@ -169,6 +173,36 @@ export class Picker {
       afterInsert();
       try {
         const text = host.passageText(hit);
+        const offset = insertText(host.app, t, text, replacing);
+        const ed = t!.editor,
+          end = ed.offsetToPos(offset + text.length);
+        ed.setSelection(end, end);
+      } catch (err) {
+        new Notice(String(err));
+      }
+    };
+    // Word bank: picking an alternative inserts it at the target. When the
+    // writer has text selected (usually the word they want to swap), the
+    // alternative replaces the selection; otherwise it inserts at the
+    // cursor. The bank is subscription content, so the lock is checked
+    // here as well as in the rendering below.
+    const commitBank = (text: string) => {
+      const t = target();
+      if (host.bankLocked()) {
+        new Notice(
+          "The word bank is part of the full library. Unlock it under Settings → Argument Library → License.",
+        );
+        return;
+      }
+      const reason = problem(host.app, t);
+      if (reason) {
+        new Notice(reason);
+        return;
+      }
+      afterInsert();
+      try {
+        const replacing =
+          JSON.stringify(t!.from) !== JSON.stringify(t!.to);
         const offset = insertText(host.app, t, text, replacing);
         const ed = t!.editor,
           end = ed.offsetToPos(offset + text.length);
@@ -237,6 +271,38 @@ export class Picker {
         !hits.some((h) => passageKey(h) === passageKey(selectedPassage!))
       )
         selectedPassage = null;
+      // Word bank results for the same query. Headwords stay visible
+      // while locked, like locked entry titles; the alternatives and the
+      // shade notes are the subscription content.
+      const bankHits = filter.query.trim() ? host.bankHits(filter.query) : [];
+      bankEl.empty();
+      if (bankHits.length) {
+        bankEl.createEl("strong", { text: "Word alternatives" });
+        const bankIsLocked = host.bankLocked();
+        for (const hit of bankHits) {
+          const rowEl = bankEl.createDiv("al-bank-row");
+          rowEl.createEl("strong", {
+            text: bankIsLocked ? hit.headword + " (locked)" : hit.headword,
+          });
+          rowEl.createSpan({
+            text: hit.register + " · " + hit.group,
+          });
+          if (!bankIsLocked) {
+            const alts = rowEl.createDiv("actions");
+            for (const alt of hit.alternatives)
+              action(alts, alt, () => commitBank(alt));
+            if (hit.note) rowEl.createEl("p", { text: hit.note });
+          }
+        }
+        if (bankIsLocked) {
+          bankEl.createEl("p", {
+            cls: "al-locked-note",
+            text: "The word bank is part of the full library: 95 headwords with hand-picked alternatives in academic and professional registers. It unlocks with a subscription. Free licenses are available for students, educators, contributors and hardship cases; see the License section in this plugin's settings.",
+          });
+          const unlockRow = bankEl.createDiv("actions");
+          action(unlockRow, "Unlock the full library", () => host.unlock());
+        }
+      }
       const renderManage = () => {
         if (!manageEl) return;
         manageEl.empty();

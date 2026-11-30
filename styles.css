@@ -5,6 +5,8 @@
 .argument-library .al-hidden{display:none}
 .argument-library .al-drop-active{outline:2px dashed var(--interactive-accent);outline-offset:-4px}
 .argument-library .al-passages{display:grid;gap:.2em}
+.argument-library .al-bank{display:grid;gap:.4em}
+.argument-library .al-bank-row{display:grid;gap:.2em}
 .argument-library .al-manage{display:grid;gap:.4em;border-top:1px solid var(--background-modifier-border);padding-top:.5em}
 .argument-library .al-ref-group{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
 .argument-library .al-ref-doc{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}

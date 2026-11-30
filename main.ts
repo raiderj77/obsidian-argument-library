@@ -15,6 +15,8 @@ import { capture, type Target } from "./target";
 import { Store, isLegacyData, type LicenseState } from "./storage";
 import {
   entryLocked,
+  bankLocked as bankIsLocked,
+  BANK_VEST_ID,
   validateKey,
   settleRecheck,
   vestingEarned,
@@ -24,6 +26,12 @@ import {
   type Post,
 } from "./licensing";
 import { EditModal, LibrarySettings, confirmWithModal } from "./personal";
+import {
+  bankEntries,
+  searchBank,
+  validateBank,
+  type BankEntry,
+} from "./bank";
 import { taxonomy } from "./core";
 import {
   DEFAULT_GROUP,
@@ -88,6 +96,7 @@ export default class ArgumentLibrary extends Plugin {
   target: Target = null;
   filter = clear();
   bundled: Entry[] = data.entries;
+  wordBank: BankEntry[] = bankEntries;
   modalPicker?: Picker;
   dialogs = new Set<Modal>();
   librarySettings!: LibrarySettings;
@@ -128,7 +137,7 @@ export default class ArgumentLibrary extends Plugin {
     if (s.vestedIds || s.legacy || !vestingEarned(license, new Date())) return;
     await this.store.update({
       ...s,
-      vestedIds: this.bundled.map((e) => e.id),
+      vestedIds: [...this.bundled.map((e) => e.id), BANK_VEST_ID],
       vestedAt: new Date().toISOString(),
     });
   }
@@ -234,6 +243,14 @@ export default class ArgumentLibrary extends Plugin {
   }
   passageText(hit: PassageHit) {
     return hit.passage + "\n\n(Source: " + hit.title + " — " + hit.fileName + ")";
+  }
+  // The word bank: bundled vocabulary, gated by the subscription like the
+  // addition entries (see bankLocked in licensing.ts).
+  bankHits(query: string) {
+    return searchBank(this.wordBank, query);
+  }
+  bankLocked() {
+    return bankIsLocked(this.access());
   }
   async importFiles(files: File[]) {
     if (!this.mutable()) return;
@@ -391,6 +408,7 @@ export default class ArgumentLibrary extends Plugin {
       callback: () => this.edit(),
     });
     validate(data.entries, "bundled");
+    validateBank(bankEntries);
     this.registerView(TYPE, (l) => new LibraryView(l, this));
     const w = this.app.workspace;
     const current = () => w.getActiveViewOfType(MarkdownView);

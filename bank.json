@@ -1,0 +1,1123 @@
+{
+ "version": 1,
+ "registers": [
+  "Academic",
+  "Professional"
+ ],
+ "entries": [
+  {
+   "headword": "a lot of",
+   "alternatives": [
+    "many",
+    "much",
+    "a large share of",
+    "considerable"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "many for countable, much for uncountable; considerable needs a noun after it."
+  },
+  {
+   "headword": "address",
+   "alternatives": [
+    "deal with",
+    "take up",
+    "tackle",
+    "turn to"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "tackle implies difficulty; turn to suits a new topic."
+  },
+  {
+   "headword": "affect",
+   "alternatives": [
+    "shape",
+    "influence",
+    "bear on",
+    "alter"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "bear on is formal; alter means change, which is stronger."
+  },
+  {
+   "headword": "analyse",
+   "alternatives": [
+    "break down",
+    "examine closely",
+    "dissect",
+    "work through"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "US spelling: analyze. dissect suits texts and arguments."
+  },
+  {
+   "headword": "apply",
+   "alternatives": [
+    "use",
+    "employ",
+    "put to work",
+    "draw on"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "employ and draw on suit methods and theories; use is the plain swap."
+  },
+  {
+   "headword": "argue",
+   "alternatives": [
+    "claim",
+    "maintain",
+    "contend",
+    "make the case that"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "contend is firm and slightly combative; maintain is steady."
+  },
+  {
+   "headword": "assess",
+   "alternatives": [
+    "evaluate",
+    "gauge",
+    "measure",
+    "review"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "gauge suits size or extent; measure suits numbers."
+  },
+  {
+   "headword": "assume",
+   "alternatives": [
+    "take for granted",
+    "presume",
+    "suppose",
+    "work from the idea that"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "presume can sound accusatory in critique; take for granted is the critical standard."
+  },
+  {
+   "headword": "because",
+   "alternatives": [
+    "since",
+    "as",
+    "given that",
+    "on the grounds that"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "sentence-initial Since and As can be misread as time; Because is clearest at the start."
+  },
+  {
+   "headword": "but",
+   "alternatives": [
+    "however",
+    "yet",
+    "although",
+    "even so"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "however mid-sentence needs commas around it; yet is short and strong."
+  },
+  {
+   "headword": "challenge",
+   "alternatives": [
+    "question",
+    "push back on",
+    "contest",
+    "complicate"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "complicate is the gentle scholarly version: the finding does not refute, it complicates."
+  },
+  {
+   "headword": "claim",
+   "alternatives": [
+    "argue",
+    "state",
+    "assert",
+    "hold that"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "assert is confident; state is flat and neutral."
+  },
+  {
+   "headword": "compare",
+   "alternatives": [
+    "set side by side",
+    "weigh against",
+    "juxtapose"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "weigh against implies judging which is stronger."
+  },
+  {
+   "headword": "conclude",
+   "alternatives": [
+    "end by arguing",
+    "draw the conclusion that",
+    "close with",
+    "sum up"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "sum up suits summaries, not findings."
+  },
+  {
+   "headword": "consider",
+   "alternatives": [
+    "weigh",
+    "examine",
+    "take into account",
+    "reflect on"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "take into account needs an object that affects a judgement."
+  },
+  {
+   "headword": "contrast",
+   "alternatives": [
+    "set against",
+    "distinguish",
+    "separate"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "distinguish takes two objects: distinguish A from B."
+  },
+  {
+   "headword": "contribute",
+   "alternatives": [
+    "add to",
+    "play a part in",
+    "feed into",
+    "help shape"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "feed into suits processes and debates."
+  },
+  {
+   "headword": "decrease",
+   "alternatives": [
+    "fall",
+    "drop",
+    "decline",
+    "shrink"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "decline is gradual; drop can be sudden."
+  },
+  {
+   "headword": "define",
+   "alternatives": [
+    "pin down",
+    "set out the meaning of",
+    "specify"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "specify suits criteria and scope more than word meanings."
+  },
+  {
+   "headword": "describe",
+   "alternatives": [
+    "set out",
+    "outline",
+    "give an account of",
+    "detail"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "outline is brief; detail is thorough."
+  },
+  {
+   "headword": "determine",
+   "alternatives": [
+    "find out",
+    "establish",
+    "decide",
+    "pin down"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "decide suits a researcher's choice; find out suits a result."
+  },
+  {
+   "headword": "discuss",
+   "alternatives": [
+    "examine",
+    "debate",
+    "work through",
+    "take up"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "debate implies two or more sides."
+  },
+  {
+   "headword": "during",
+   "alternatives": [
+    "across",
+    "over the course of",
+    "throughout",
+    "in"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "throughout stresses the whole span; in is often enough."
+  },
+  {
+   "headword": "emphasise",
+   "alternatives": [
+    "stress",
+    "underline",
+    "draw attention to",
+    "highlight"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "US spelling: emphasize. underline is metaphorical in prose."
+  },
+  {
+   "headword": "establish",
+   "alternatives": [
+    "show",
+    "demonstrate",
+    "set up",
+    "confirm"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "two senses: prove (show, confirm) and found (set up). Do not mix them."
+  },
+  {
+   "headword": "evaluate",
+   "alternatives": [
+    "judge",
+    "assess",
+    "appraise",
+    "weigh up"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "assess is the neutral swap; judge is blunter."
+  },
+  {
+   "headword": "examine",
+   "alternatives": [
+    "look at",
+    "study",
+    "investigate",
+    "consider"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "investigate implies a problem to solve; consider is lighter."
+  },
+  {
+   "headword": "explain",
+   "alternatives": [
+    "set out why",
+    "account for",
+    "make clear",
+    "spell out"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "account for also means be the cause of; check the sense before swapping."
+  },
+  {
+   "headword": "explore",
+   "alternatives": [
+    "examine",
+    "look into",
+    "probe",
+    "map out"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "map out suits territory not yet covered."
+  },
+  {
+   "headword": "get",
+   "alternatives": [
+    "obtain",
+    "receive",
+    "gain",
+    "record"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "record suits results and readings; obtain suits materials and data."
+  },
+  {
+   "headword": "help",
+   "alternatives": [
+    "support",
+    "aid",
+    "make it easier to",
+    "contribute to"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "in academic prose, name the mechanism instead where possible."
+  },
+  {
+   "headword": "highlight",
+   "alternatives": [
+    "emphasise",
+    "bring out",
+    "throw light on"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "throw light on also means explain; check the sense."
+  },
+  {
+   "headword": "identify",
+   "alternatives": [
+    "pinpoint",
+    "single out",
+    "name",
+    "spot"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "pinpoint is precise; name is the plain swap."
+  },
+  {
+   "headword": "illustrate",
+   "alternatives": [
+    "show through an example",
+    "exemplify",
+    "make concrete"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "exemplify is the formal one-word swap."
+  },
+  {
+   "headword": "important",
+   "alternatives": [
+    "central",
+    "significant",
+    "key",
+    "major"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "significant has a statistical meaning in results sections; key is the safe swap."
+  },
+  {
+   "headword": "improve",
+   "alternatives": [
+    "strengthen",
+    "sharpen",
+    "raise",
+    "refine"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "refine suits methods and arguments; raise suits levels and standards."
+  },
+  {
+   "headword": "increase",
+   "alternatives": [
+    "rise",
+    "grow",
+    "climb",
+    "expand"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "as a noun: rise, growth. climb implies steady upward movement."
+  },
+  {
+   "headword": "indicate",
+   "alternatives": [
+    "suggest",
+    "signal",
+    "point to",
+    "imply"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "suggest and imply are cautious; signal is neutral."
+  },
+  {
+   "headword": "influence",
+   "alternatives": [
+    "shape",
+    "sway",
+    "guide",
+    "colour"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "sway suits opinions; colour suits interpretation (US: color)."
+  },
+  {
+   "headword": "investigate",
+   "alternatives": [
+    "examine",
+    "probe",
+    "look into",
+    "study"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "probe is searching and slightly sceptical."
+  },
+  {
+   "headword": "reflect",
+   "alternatives": [
+    "mirror",
+    "show",
+    "echo",
+    "capture"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "for data use show; mirror suits patterns that match."
+  },
+  {
+   "headword": "regularly",
+   "alternatives": [
+    "routinely",
+    "as a matter of course",
+    "on a regular basis",
+    "often"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "routinely is the one-word swap."
+  },
+  {
+   "headword": "reveal",
+   "alternatives": [
+    "show",
+    "bring to light",
+    "expose",
+    "uncover"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "expose carries a negative judgement; uncover is neutral."
+  },
+  {
+   "headword": "show",
+   "alternatives": [
+    "indicate",
+    "demonstrate",
+    "reveal",
+    "point to"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "demonstrate is stronger than indicate; pick by how firm the evidence is."
+  },
+  {
+   "headword": "suggest",
+   "alternatives": [
+    "indicate",
+    "propose",
+    "imply",
+    "raise the possibility that"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "for findings use indicate; for a writer's own claim use propose."
+  },
+  {
+   "headword": "support",
+   "alternatives": [
+    "back",
+    "bear out",
+    "lend weight to",
+    "confirm"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "bear out suits evidence confirming a claim."
+  },
+  {
+   "headword": "use",
+   "alternatives": [
+    "apply",
+    "employ",
+    "make use of",
+    "rely on"
+   ],
+   "register": "Academic",
+   "group": "Synonyms",
+   "note": "rely on only when the thing used is a support, not a tool."
+  },
+  {
+   "headword": "as a result",
+   "alternatives": [
+    "in consequence",
+    "this led to",
+    "the outcome was"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "consequently",
+   "alternatives": [
+    "as a result",
+    "so",
+    "this in turn meant"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "for example",
+   "alternatives": [
+    "for instance",
+    "to take one case",
+    "as one illustration"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "furthermore",
+   "alternatives": [
+    "moreover",
+    "beyond that",
+    "what is more"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "however",
+   "alternatives": [
+    "even so",
+    "that said",
+    "at the same time",
+    "still"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "in addition",
+   "alternatives": [
+    "alongside this",
+    "on top of this",
+    "also",
+    "furthermore"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "in contrast",
+   "alternatives": [
+    "whereas",
+    "by comparison",
+    "unlike this"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "in particular",
+   "alternatives": [
+    "above all",
+    "especially",
+    "most notably"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "nevertheless",
+   "alternatives": [
+    "all the same",
+    "even so",
+    "despite that"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "on the other hand",
+   "alternatives": [
+    "by contrast",
+    "seen the other way",
+    "against that"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "similarly",
+   "alternatives": [
+    "in the same way",
+    "likewise",
+    "the same pattern appears in"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "therefore",
+   "alternatives": [
+    "as a result",
+    "so",
+    "this means that",
+    "for that reason"
+   ],
+   "register": "Academic",
+   "group": "Connectives"
+  },
+  {
+   "headword": "led",
+   "alternatives": [
+    "headed",
+    "ran",
+    "chaired",
+    "piloted"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "ran is plain and strong for small teams; chaired suits committees and meetings; piloted means you ran the first trial of something."
+  },
+  {
+   "headword": "improved",
+   "alternatives": [
+    "strengthened",
+    "sharpened",
+    "lifted",
+    "overhauled"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "overhauled claims a near rebuild, use it only when the change was deep; lifted suits scores, rates and morale."
+  },
+  {
+   "headword": "created",
+   "alternatives": [
+    "built",
+    "launched",
+    "introduced",
+    "set up"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "launched means it went live to users; set up suits processes, teams and systems that did not exist before."
+  },
+  {
+   "headword": "managed",
+   "alternatives": [
+    "ran",
+    "oversaw",
+    "handled",
+    "steered"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "oversaw means you supervised work others did; handled suits problems and difficult cases; steered implies guiding through change."
+  },
+  {
+   "headword": "increased",
+   "alternatives": [
+    "grew",
+    "raised",
+    "lifted",
+    "doubled"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "doubled is only honest when the number literally doubled; grew works for revenue, users and output without claiming a cause."
+  },
+  {
+   "headword": "solved",
+   "alternatives": [
+    "fixed",
+    "resolved",
+    "worked out",
+    "untangled"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "fixed is plain and credible; untangled suits messy, multi-party problems; resolved suits disputes and faults formally closed."
+  },
+  {
+   "headword": "collaborated",
+   "alternatives": [
+    "teamed with",
+    "worked alongside",
+    "joined forces with",
+    "partnered with"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "partnered with implies a formal outside partner; worked alongside is the honest swap when you were one contributor among several."
+  },
+  {
+   "headword": "achieved",
+   "alternatives": [
+    "delivered",
+    "hit",
+    "reached",
+    "landed"
+   ],
+   "register": "Professional",
+   "group": "Resume & Accomplishment Verbs",
+   "note": "hit suits targets and deadlines; landed suits deals, clients and funding; delivered is the safe all-purpose swap."
+  },
+  {
+   "headword": "goal",
+   "alternatives": [
+    "target",
+    "aim",
+    "objective",
+    "milestone"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "a milestone is a checkpoint on the way, not the end goal; target implies a number attached; objective is the formal register."
+  },
+  {
+   "headword": "project",
+   "alternatives": [
+    "initiative",
+    "undertaking",
+    "assignment",
+    "programme"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "initiative suggests something new started on purpose; programme is a set of linked projects (US spelling: program); assignment is work handed to you."
+  },
+  {
+   "headword": "efficiency",
+   "alternatives": [
+    "productivity",
+    "effectiveness",
+    "economy",
+    "smooth running"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "effectiveness is doing the right things, efficiency is doing them with less waste; do not swap them carelessly. economy suits cost saving."
+  },
+  {
+   "headword": "profit",
+   "alternatives": [
+    "earnings",
+    "return",
+    "margin",
+    "gain"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "margin is a percentage or ratio, not a sum of money; return is measured against what was put in; earnings suits a company or a person."
+  },
+  {
+   "headword": "invest",
+   "alternatives": [
+    "put money into",
+    "back",
+    "fund",
+    "commit resources to"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "back implies belief in a person or venture, not just funding it; commit resources to covers time and staff, not only cash."
+  },
+  {
+   "headword": "negotiate",
+   "alternatives": [
+    "bargain",
+    "hammer out",
+    "broker",
+    "talk through terms"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "hammer out suits reaching a deal after hard discussion; broker means arranging an agreement between other parties; bargain can sound like haggling over price."
+  },
+  {
+   "headword": "career",
+   "alternatives": [
+    "profession",
+    "occupation",
+    "field",
+    "line of work"
+   ],
+   "register": "Professional",
+   "group": "Business & Professional Language",
+   "note": "profession implies training, qualification or status; field is the broad area (the tech field); occupation is the neutral form-filling word."
+  },
+  {
+   "headword": "convince",
+   "alternatives": [
+    "persuade",
+    "win over",
+    "bring round",
+    "make the case to"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "win over and bring round both imply the listener started out against you; persuade is the neutral standard; make the case to stresses the argument, not the outcome."
+  },
+  {
+   "headword": "support",
+   "alternatives": [
+    "back",
+    "endorse",
+    "second",
+    "get behind"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "second is formal meeting language for backing a motion; endorse lends your name publicly; back is the plain spoken swap."
+  },
+  {
+   "headword": "challenge",
+   "alternatives": [
+    "question",
+    "push back on",
+    "take issue with",
+    "probe"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "take issue with is the firmest and names a specific point of disagreement; probe asks hard questions without yet opposing."
+  },
+  {
+   "headword": "emphasize",
+   "alternatives": [
+    "stress",
+    "underline",
+    "drive home",
+    "make a point of"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "US spelling; the academic bank uses emphasise. drive home is spoken and forceful; make a point of also means doing something deliberately, check the sense."
+  },
+  {
+   "headword": "recommend",
+   "alternatives": [
+    "propose",
+    "suggest",
+    "put forward",
+    "advise"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "propose is firmer than suggest and expects a decision; advise takes a person as its object (advise the board to wait)."
+  },
+  {
+   "headword": "oppose",
+   "alternatives": [
+    "argue against",
+    "resist",
+    "object to",
+    "vote against"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "object to is the formal move in a meeting and goes on the record; resist can mean blocking quietly rather than speaking against."
+  },
+  {
+   "headword": "agreement",
+   "alternatives": [
+    "consensus",
+    "common ground",
+    "accord",
+    "alignment"
+   ],
+   "register": "Professional",
+   "group": "Persuasive Speaking Vocabulary",
+   "note": "common ground is the shared part of two positions, not full agreement; alignment means pointing the same way, weaker than consensus."
+  },
+  {
+   "headword": "lead",
+   "alternatives": [
+    "head",
+    "guide",
+    "direct",
+    "front"
+   ],
+   "register": "Professional",
+   "group": "Leadership & Authority",
+   "note": "head usually needs up after it for teams (head up the review); guide implies showing the way rather than giving orders; front is informal (fronted the campaign)."
+  },
+  {
+   "headword": "delegate",
+   "alternatives": [
+    "hand over",
+    "assign",
+    "entrust",
+    "pass to"
+   ],
+   "register": "Professional",
+   "group": "Leadership & Authority",
+   "note": "entrust says you trust the person with it; assign is neutral task giving; hand over can imply giving up the whole job, not one task."
+  },
+  {
+   "headword": "inspire",
+   "alternatives": [
+    "motivate",
+    "galvanise",
+    "fire up",
+    "encourage"
+   ],
+   "register": "Professional",
+   "group": "Leadership & Authority",
+   "note": "US spelling: galvanize. motivate is about reasons to act; fire up is informal and emotional; encourage is the gentlest and suits individuals."
+  },
+  {
+   "headword": "decision",
+   "alternatives": [
+    "call",
+    "ruling",
+    "judgement",
+    "verdict"
+   ],
+   "register": "Professional",
+   "group": "Leadership & Authority",
+   "note": "call is the everyday business word (your call, a tough call); ruling and verdict are formal and final, from a chair, a court or a panel."
+  },
+  {
+   "headword": "responsibility",
+   "alternatives": [
+    "ownership",
+    "accountability",
+    "duty",
+    "remit"
+   ],
+   "register": "Professional",
+   "group": "Leadership & Authority",
+   "note": "accountability is being answerable after the fact; remit is the boundary of what falls to you; ownership is the modern management word for treating it as yours."
+  },
+  {
+   "headword": "vision",
+   "alternatives": [
+    "foresight",
+    "direction",
+    "mission",
+    "long-term aim"
+   ],
+   "register": "Professional",
+   "group": "Leadership & Authority",
+   "note": "mission is the stated purpose you serve now; vision is the picture of where you are heading; foresight is a quality of a person, not a document."
+  },
+  {
+   "headword": "growth",
+   "alternatives": [
+    "expansion",
+    "rise",
+    "uptake",
+    "momentum"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "uptake is the rate at which people adopt something; momentum is speed of progress, not size; expansion suits markets, teams and premises."
+  },
+  {
+   "headword": "opportunity",
+   "alternatives": [
+    "opening",
+    "chance",
+    "avenue",
+    "prospect"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "prospect is a likely future chance and is also the sales word for a potential customer; avenue is a route worth exploring; opening is a gap someone left."
+  },
+  {
+   "headword": "challenge",
+   "alternatives": [
+    "hurdle",
+    "constraint",
+    "bottleneck",
+    "headwind"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "a bottleneck is one specific choke point slowing everything; a constraint is a limit you must work inside; headwind is an external drag, common in finance writing."
+  },
+  {
+   "headword": "customer",
+   "alternatives": [
+    "client",
+    "buyer",
+    "account",
+    "end user"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "client suits services and ongoing relationships; account is the B2B word for a customer company; end user is the person who actually uses it, who may not be the buyer."
+  },
+  {
+   "headword": "revenue",
+   "alternatives": [
+    "income",
+    "takings",
+    "turnover",
+    "sales"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "turnover is the British word for total revenue; takings suits shops and cash businesses; sales can mean the money or the number of units, check which."
+  },
+  {
+   "headword": "partnership",
+   "alternatives": [
+    "alliance",
+    "collaboration",
+    "joint venture",
+    "tie-up"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "a joint venture is a formal shared entity with legal weight; collaboration can be informal and short lived; tie-up is the newspaper word."
+  },
+  {
+   "headword": "innovation",
+   "alternatives": [
+    "breakthrough",
+    "advance",
+    "new approach",
+    "reinvention"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "breakthrough claims a major leap over a hard problem, so use it sparingly; new approach is the honest swap when the change is a method, not a marvel."
+  },
+  {
+   "headword": "competitive",
+   "alternatives": [
+    "leading",
+    "market-leading",
+    "strong",
+    "hard to beat"
+   ],
+   "register": "Professional",
+   "group": "High-Impact Business Vocabulary",
+   "note": "market-leading is a claim that needs evidence behind it; hard to beat is plain and confident without claiming first place."
+  }
+ ]
+}
