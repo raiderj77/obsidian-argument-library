@@ -6,7 +6,7 @@ import {validText} from './core';
 // data like the library entries, and licensing.ts holds its lock rule.
 export interface BankEntry {headword:string;alternatives:string[];note?:string;register:string;group:string}
 export const bankRegisters:string[]=data.registers;
-export const bankEntries:BankEntry[]=data.entries as BankEntry[];
+export const bankEntries:BankEntry[]=data.entries;
 export function validateBank(entries:BankEntry[]){
  const seen=new Set<string>();
  for(const e of entries){

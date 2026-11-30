@@ -15,10 +15,11 @@ export function download(name: string, text: string) {
   const url = URL.createObjectURL(
     new Blob([text], { type: "application/json" }),
   );
-  const a = activeDocument.createElement("a");
+  const a = activeDocument.body.createEl("a");
   a.href = url;
   a.download = name;
   a.click();
+  a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 // Obsidian-native replacement for the global confirm(): the same yes or no

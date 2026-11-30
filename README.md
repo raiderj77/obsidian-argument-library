@@ -1,6 +1,8 @@
 # Argument Library
 
-Argument Library 1.5.0 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 326 bundled entries include sentence patterns, paragraph frameworks, transitions and a full set of essay introduction templates. Every entry has usage guidance. Selected previews also include an illustrative example.
+Argument Library 1.5.1 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 326 bundled entries include sentence patterns, paragraph frameworks, transitions and a full set of essay introduction templates. Every entry has usage guidance. Selected previews also include an illustrative example.
+
+New in 1.5.1: a maintenance release answering the Obsidian directory review of 1.5.0. The manifest description is shortened to fit the directory's 250 character limit, two unnecessary type assertions are removed, and the export download now uses Obsidian's createEl helper. No entries, gating or behavior change; the library stays at 326 entries and the free starter library is unchanged.
 
 New in 1.5.0: an Academic introductions set of 38 essay introduction sentence templates, filed in their own Introduction section and grouped by the four moves an introduction makes, in the order it makes them: Orient (10), Problem / Question (10), What's at Stake (10), and Thesis (8), which always comes last. Pick the Introduction section with an empty search to browse them under the "Academic introductions" heading, move by move; each template keeps its fill-in slots, such as [topic], [claim] and [X], and inserts like any other entry. The set is part of the subscription unlock described below; the free starter library is unchanged, and installs carried over from 1.0 keep the original 240 entries (see Install).
 

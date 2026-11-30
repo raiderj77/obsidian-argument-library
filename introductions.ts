@@ -14,4 +14,4 @@ import type {Entry} from './core';
 export const INTRODUCTION_SECTION='Introduction';
 export const INTRODUCTION_SUBHEADING='Academic introductions';
 export const INTRODUCTION_GROUPS=['Orient','Problem / Question',"What's at Stake",'Thesis'];
-export const introductionEntries:Entry[]=data.entries as Entry[];
+export const introductionEntries:Entry[]=data.entries;
