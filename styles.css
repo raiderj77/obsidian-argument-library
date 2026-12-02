@@ -12,3 +12,6 @@
 .argument-library .al-para-list{display:grid;gap:.2em}
 .argument-library .al-ref-group{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
 .argument-library .al-ref-doc{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
+.argument-library .al-option{display:grid;gap:.2em;border:1px solid var(--background-modifier-border);border-radius:6px;padding:.5em}
+.argument-library .al-pipe-settings{display:grid;gap:.3em}
+.argument-library .al-pipe-settings summary{cursor:pointer;color:var(--text-muted)}

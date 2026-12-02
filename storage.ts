@@ -1,8 +1,26 @@
 import {clear,taxonomy,validate,type Entry,type Filter} from './core';
 import {DEFAULT_GROUP,normalizeGroups,type RefDoc} from './references';
 export interface LicenseState {key:string;activationId?:string;validatedAt?:string;expiresAt?:string;grantedAt?:string}
-export interface State {schemaVersion:1;personal:Entry[];favorites:string[];preferences:Filter;license:LicenseState|null;legacy?:boolean;vestedIds?:string[];vestedAt?:string;references:RefDoc[];refGroups:string[];panelPlacement:'side'|'bottom'}
-export const initial=():State=>({schemaVersion:1,personal:[],favorites:[],preferences:clear(),license:null,references:[],refGroups:[DEFAULT_GROUP],panelPlacement:'side'});
+// Passage paraphrase controls (pipeline.ts). Device-local writing
+// preferences like panel placement: they live in the data file, are
+// read leniently so data written before they existed loads with the
+// defaults, and never travel in exports. doNotChange is one word or
+// phrase per line, exactly as the writer typed it in the panel.
+export interface ParaphrasePrefs {doNotChange:string;minimalChange:boolean;preserveVoice:boolean;concise:boolean;tone:'neutral'|'formal'|'natural'|'simpler'}
+export const DEFAULT_PARAPHRASE_PREFS:ParaphrasePrefs={doNotChange:'',minimalChange:false,preserveVoice:true,concise:false,tone:'neutral'};
+function readParaphrasePrefs(value:unknown):ParaphrasePrefs{
+ const out={...DEFAULT_PARAPHRASE_PREFS};
+ if(!value||typeof value!=='object')return out;
+ const p=value as Record<string,unknown>;
+ if(typeof p.doNotChange==='string')out.doNotChange=p.doNotChange;
+ if(typeof p.minimalChange==='boolean')out.minimalChange=p.minimalChange;
+ if(typeof p.preserveVoice==='boolean')out.preserveVoice=p.preserveVoice;
+ if(typeof p.concise==='boolean')out.concise=p.concise;
+ if(p.tone==='formal'||p.tone==='natural'||p.tone==='simpler'||p.tone==='neutral')out.tone=p.tone;
+ return out;
+}
+export interface State {schemaVersion:1;personal:Entry[];favorites:string[];preferences:Filter;license:LicenseState|null;legacy?:boolean;vestedIds?:string[];vestedAt?:string;references:RefDoc[];refGroups:string[];panelPlacement:'side'|'bottom';paraphrasePrefs:ParaphrasePrefs}
+export const initial=():State=>({schemaVersion:1,personal:[],favorites:[],preferences:clear(),license:null,references:[],refGroups:[DEFAULT_GROUP],panelPlacement:'side',paraphrasePrefs:{...DEFAULT_PARAPHRASE_PREFS}});
 function readReferences(value:unknown):RefDoc[]{
  if(!Array.isArray(value))return[];
  const out:RefDoc[]=[];
@@ -46,7 +64,7 @@ export function read(value:unknown):State {
  const raw=value as Record<string,unknown>;
  const references=readReferences(raw.references);
  const groupNames=Array.isArray(raw.refGroups)?(raw.refGroups as unknown[]).filter((g):g is string=>typeof g==='string'&&!!g):[];
- const out:State={schemaVersion:1,personal:s.personal,favorites:[...new Set(s.favorites)],preferences:{query:p.query,section:p.section,purpose:p.purpose,favorites:p.favorites},license:readLicense(s.license),references,refGroups:normalizeGroups(groupNames,references),panelPlacement:raw.panelPlacement==='bottom'?'bottom':'side'};
+ const out:State={schemaVersion:1,personal:s.personal,favorites:[...new Set(s.favorites)],preferences:{query:p.query,section:p.section,purpose:p.purpose,favorites:p.favorites},license:readLicense(s.license),references,refGroups:normalizeGroups(groupNames,references),panelPlacement:raw.panelPlacement==='bottom'?'bottom':'side',paraphrasePrefs:readParaphrasePrefs(raw.paraphrasePrefs)};
  if(s.legacy===true)out.legacy=true;
  if(Array.isArray(s.vestedIds)&&s.vestedIds.every(id=>typeof id==='string'))out.vestedIds=[...new Set(s.vestedIds)];
  if(typeof s.vestedAt==='string')out.vestedAt=s.vestedAt;
@@ -56,9 +74,9 @@ export function read(value:unknown):State {
 // legacy and vested status belong to one install, so none of them is ever
 // written into an export. Reference documents stay out too: they are the
 // writer's own source materials, kept in this device's data file, not part
-// of the template exchange format. Panel placement is a device-local
-// display preference and stays out for the same reason.
-export function exportData(s:State){const{license,legacy,vestedIds,vestedAt,references,refGroups,panelPlacement,...rest}=s;return JSON.stringify({...rest,exportVersion:1,bundledVersion:1},null,2)}
+// of the template exchange format. Panel placement and the paraphrase
+// controls are device-local preferences and stay out for the same reason.
+export function exportData(s:State){const{license,legacy,vestedIds,vestedAt,references,refGroups,panelPlacement,paraphrasePrefs,...rest}=s;return JSON.stringify({...rest,exportVersion:1,bundledVersion:1},null,2)}
 interface ExportEnvelope {exportVersion?:unknown;bundledVersion?:unknown}
 export function planImport(raw:string,state:State,bundled:Entry[]){
  if(new TextEncoder().encode(raw).length>limit)throw Error('Maximum size is 2 MiB.');

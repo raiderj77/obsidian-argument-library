@@ -12,7 +12,18 @@ import data from "./library.json";
 import { clear, validate, type Entry } from "./core";
 import { Picker } from "./picker";
 import { capture, type Target } from "./target";
-import { Store, isLegacyData, type LicenseState } from "./storage";
+import {
+  Store,
+  isLegacyData,
+  type LicenseState,
+  type ParaphrasePrefs,
+} from "./storage";
+import {
+  buildThreeOptions,
+  gatedData,
+  type PipelinePrefs,
+  type ThreeOptions,
+} from "./pipeline";
 import {
   entryLocked,
   bankLocked as bankIsLocked,
@@ -298,6 +309,56 @@ export default class ArgumentLibrary extends Plugin {
       this.paraphrases,
       paraphraseIsLocked(this.access()),
     );
+  }
+  // The passage flow: a selection of a sentence or more becomes three
+  // verified options (Light, Moderate, Substantial) built by
+  // pipeline.ts. The data it runs on is gated exactly like the two lead
+  // actions: a locked paraphrase library contributes only its free
+  // slice of 20 phrases (the slice the Paraphrase action offers), and a
+  // locked word bank contributes nothing (what the Synonyms action can
+  // swap in while locked). The gate is applied to the data before the
+  // pipeline runs, never trusted to the rendering.
+  optionsFor(selection: string): ThreeOptions {
+    const data = gatedData(
+      this.paraphrases,
+      this.wordBank,
+      paraphraseIsLocked(this.access()),
+      bankIsLocked(this.access()),
+    );
+    return buildThreeOptions(
+      selection,
+      data.paraphrases,
+      data.bank,
+      this.pipelinePrefs(),
+    );
+  }
+  // True when either bundled dataset is gated for this install, so the
+  // panel can say the passage options were built from the free scope.
+  optionsGated() {
+    return paraphraseIsLocked(this.access()) || bankIsLocked(this.access());
+  }
+  pipelinePrefs(): PipelinePrefs {
+    const p = this.store.value.paraphrasePrefs;
+    return {
+      doNotChange: p.doNotChange
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+      minimalChange: p.minimalChange,
+      preserveVoice: p.preserveVoice,
+      concise: p.concise,
+      tone: p.tone,
+    };
+  }
+  paraphrasePrefsState() {
+    return this.store.value.paraphrasePrefs;
+  }
+  updateParaphrasePrefs(patch: Partial<ParaphrasePrefs>) {
+    if (!this.mutable()) return;
+    void this.store.update({
+      ...this.store.value,
+      paraphrasePrefs: { ...this.store.value.paraphrasePrefs, ...patch },
+    });
   }
   // The existing library entries written for putting a source into one's
   // own words; offered honestly when a selection is not in the paraphrase

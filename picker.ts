@@ -21,6 +21,9 @@ import {
 } from "./introductions";
 import { confirmWithModal } from "./personal";
 import { DEFAULT_GROUP, type PassageHit, type RefDoc } from "./references";
+import { isPassageSelection } from "./passage";
+import type { ThreeOptions } from "./pipeline";
+import type { ParaphrasePrefs } from "./storage";
 export interface Host {
   app: App;
   entries(): Entry[];
@@ -40,6 +43,10 @@ export interface Host {
   paraphraseMatch(selection: string): ParaphraseMatch | null;
   paraphraseLockedEntry(e: ParaphraseEntry): boolean;
   paraphraseFrames(): Entry[];
+  optionsFor(selection: string): ThreeOptions;
+  optionsGated(): boolean;
+  paraphrasePrefsState(): ParaphrasePrefs;
+  updateParaphrasePrefs(patch: Partial<ParaphrasePrefs>): void;
   openAsNote(d: RefDoc): void;
   importFiles(files: File[]): void;
   refDocs(): RefDoc[];
@@ -71,6 +78,20 @@ export class Picker {
     // holds no text input, so the search box below stays the panel's
     // first input. Everything else in the panel follows below it.
     const leadEl = root.createDiv("al-lead");
+    // Passage flow state: the range a just-applied option occupies in
+    // the note, so the original wording can be restored in one click,
+    // and whether the collapsed paraphrase settings are open, so a
+    // re-render triggered by changing one does not slam them shut.
+    type Applied = {
+      editor: NonNullable<Target>["editor"];
+      view: NonNullable<Target>["view"];
+      from: NonNullable<Target>["from"];
+      to: NonNullable<Target>["to"];
+      appliedText: string;
+      originalText: string;
+    };
+    let applied: Applied | null = null;
+    let settingsOpen = false;
     const selectionText = (t: Target): string => {
       if (!t) return "";
       const lines = t.value.split("\n");
@@ -291,6 +312,195 @@ export class Picker {
         new Notice(String(err));
       }
     };
+    // Passage options: picking one replaces the whole selection with
+    // the option's text, and the applied range is remembered so the
+    // original wording can be restored in one click. The restore is
+    // offered only while the note still holds exactly the applied
+    // text at that range; any edit, undo, or new selection clears it.
+    const commitOption = (text: string) => {
+      const t = target();
+      const reason = problem(host.app, t);
+      if (reason) {
+        new Notice(reason);
+        return;
+      }
+      const originalText = selectionText(t);
+      afterInsert();
+      try {
+        const offset = insertText(host.app, t, text, true);
+        const ed = t!.editor,
+          from = t!.from,
+          to = ed.offsetToPos(offset + text.length);
+        ed.setSelection(from, to);
+        applied = {
+          editor: ed,
+          view: t!.view,
+          from,
+          to,
+          appliedText: text,
+          originalText,
+        };
+        renderLead();
+      } catch (err) {
+        new Notice(String(err));
+      }
+    };
+    const restoreOriginal = () => {
+      if (!applied) return;
+      const current = applied;
+      try {
+        if (
+          current.editor.getRange(current.from, current.to) !==
+          current.appliedText
+        ) {
+          new Notice(
+            "The applied text has changed, so the original cannot be restored from here. Undo in the note still works.",
+          );
+          applied = null;
+          renderLead();
+          return;
+        }
+        const ed = current.editor,
+          offset = ed.posToOffset(current.from);
+        ed.transaction(
+          {
+            changes: [
+              { from: current.from, to: current.to, text: current.originalText },
+            ],
+          },
+          "argument-library",
+        );
+        host.app.workspace.setActiveLeaf(current.view.leaf, { focus: true });
+        ed.focus();
+        const end = ed.offsetToPos(offset + current.originalText.length);
+        ed.setSelection(current.from, end);
+        applied = null;
+        new Notice("Original wording restored.");
+        renderLead();
+      } catch (err) {
+        new Notice(String(err));
+      }
+    };
+    // The three passage options as plain cards: the full text, a
+    // one-line summary of what changed and how confident the pipeline
+    // is in it, and the two things a writer does with an option, use
+    // it or copy it. No per-word editing: the options are the unit.
+    const renderPassageOptions = (sel: string) => {
+      const three = host.optionsFor(sel);
+      if (host.optionsGated()) {
+        leadEl.createEl("p", {
+          cls: "al-locked-note",
+          text: "These options are built from the free scope: the first 20 paraphrase phrases, with the word bank locked. A subscription unlocks the full paraphrase library and the word bank for passage paraphrasing too.",
+        });
+        const unlockRow = leadEl.createDiv("actions");
+        action(unlockRow, "Unlock the full library", () => host.unlock());
+      }
+      three.options.forEach((option, i) => {
+        const card = leadEl.createDiv("al-option");
+        card.createEl("strong", {
+          text: "Option " + (i + 1) + " · " + option.label,
+        });
+        const pre = card.createEl("pre");
+        pre.setText(option.text);
+        card.createEl("p", {
+          text: option.changes.length
+            ? option.changes
+                .map(
+                  (c) =>
+                    c.label +
+                    " ×" +
+                    c.count +
+                    " (" +
+                    c.confidence +
+                    " confidence)",
+                )
+                .join("; ")
+            : "No changes from your text.",
+        });
+        if (option.fellBackFrom)
+          card.createEl("p", {
+            text: "A stronger rewrite at this level was set aside because it could not be verified against your original; this is the safer option.",
+          });
+        const rowEl = card.createDiv("actions");
+        action(rowEl, "Use this option", () => commitOption(option.text));
+        action(rowEl, "Copy", () => {
+          void navigator.clipboard.writeText(option.text);
+          new Notice("Option " + (i + 1) + " copied.");
+        });
+      });
+      if (three.options[2]?.unchanged)
+        leadEl.createEl("p", {
+          text: "No substantial revision is recommended. The original wording is already clear.",
+        });
+    };
+    // The passage controls, in a collapsed disclosure under the
+    // options so the common path (select, press, pick an option) never
+    // has to step over them. Every control saves as it changes and the
+    // options rebuild with the new settings; the disclosure remembers
+    // that it was open across the rebuild.
+    const renderParaphraseSettings = () => {
+      const prefs = host.paraphrasePrefsState();
+      const details = leadEl.createEl("details", {
+        cls: "al-pipe-settings",
+      });
+      if (settingsOpen) details.open = true;
+      details.addEventListener("toggle", () => {
+        settingsOpen = details.open;
+      });
+      details.createEl("summary", { text: "Paraphrase settings" });
+      const toggle = (
+        label: string,
+        checked: boolean,
+        patch: (v: boolean) => Partial<ParaphrasePrefs>,
+      ) => {
+        const rowEl = details.createEl("label");
+        const box = rowEl.createEl("input", { attr: { type: "checkbox" } });
+        box.checked = checked;
+        rowEl.createSpan({ text: " " + label });
+        box.onchange = () => {
+          host.updateParaphrasePrefs(patch(box.checked));
+          renderLead();
+        };
+      };
+      toggle("Preserve my voice", prefs.preserveVoice, (v) => ({
+        preserveVoice: v,
+      }));
+      toggle("More concise", prefs.concise, (v) => ({ concise: v }));
+      toggle("Minimal change", prefs.minimalChange, (v) => ({
+        minimalChange: v,
+      }));
+      const toneRow = details.createEl("label");
+      toneRow.createSpan({ text: "Tone " });
+      const tone = toneRow.createEl("select", {
+        attr: { "aria-label": "Tone" },
+      });
+      for (const [value, label] of [
+        ["neutral", "Neutral"],
+        ["formal", "More formal"],
+        ["natural", "More natural"],
+        ["simpler", "Simpler wording"],
+      ] as const)
+        tone.createEl("option", { text: label, value });
+      tone.value = prefs.tone;
+      tone.onchange = () => {
+        host.updateParaphrasePrefs({
+          tone: tone.value as ParaphrasePrefs["tone"],
+        });
+        renderLead();
+      };
+      const dncRow = details.createEl("label");
+      dncRow.createSpan({
+        text: "Do not change (one word or phrase per line)",
+      });
+      const dnc = dncRow.createEl("textarea", {
+        attr: { "aria-label": "Do not change", rows: "3" },
+      });
+      dnc.value = prefs.doNotChange;
+      dnc.onchange = () => {
+        host.updateParaphrasePrefs({ doNotChange: dnc.value });
+        renderLead();
+      };
+    };
     // The lead section, rebuilt whenever the selection changes. A
     // paraphrase miss is stated plainly and answered with the existing
     // paraphrase frames from the main library; nothing is dressed up as
@@ -301,13 +511,46 @@ export class Picker {
       const t = target();
       const sel = t ? selectionText(t).trim() : "";
       leadEl.createEl("strong", { text: "Paraphrase" });
-      if (!sel) {
+      // A just-applied passage option leaves its range in the note.
+      // While the note still holds exactly that text there, this
+      // section offers the one-click restore of the original wording
+      // instead of fresh options; any edit, undo, or genuinely new
+      // selection clears it and normal rendering resumes.
+      let appliedShown = false;
+      if (applied) {
+        let holds = false;
+        try {
+          holds =
+            applied.editor.getRange(applied.from, applied.to) ===
+            applied.appliedText;
+        } catch {
+          holds = false;
+        }
+        if (!holds) applied = null;
+        else if (
+          sel &&
+          sel !== applied.appliedText.trim() &&
+          sel !== applied.originalText.trim()
+        )
+          applied = null;
+        if (applied) {
+          appliedShown = true;
+          leadEl.createEl("p", { text: "Paraphrase applied." });
+          const rowEl = leadEl.createDiv("actions");
+          action(rowEl, "Restore original", restoreOriginal);
+        }
+      }
+      if (appliedShown) {
+        // The synonyms section below still renders for the selection.
+      } else if (!sel) {
         leadEl.createEl("p", {
-          text: "Select a phrase in your note and its rewordings appear here. The library holds 204 common academic phrases with several rewordings each, and it works entirely offline.",
+          text: "Select a phrase in your note and its rewordings appear here; select a sentence or more and you get three full options (Light, Moderate, Substantial) instead. The library holds 204 common academic phrases with several rewordings each, and it works entirely offline.",
         });
       } else {
         const m = host.paraphraseMatch(sel);
-        if (!m) {
+        if (isPassageSelection(sel) && (!m || m.kind === "contained")) {
+          renderPassageOptions(sel);
+        } else if (!m) {
           leadEl.createEl("p", {
             text: "That selection is not in the paraphrase library yet. These frames can still help you put a source into your own words:",
           });
@@ -338,6 +581,7 @@ export class Picker {
             action(listEl, r, () => commitParaphrase(r, m));
         }
       }
+      renderParaphraseSettings();
       leadEl.createEl("strong", { text: "Synonyms" });
       if (!sel) {
         leadEl.createEl("p", {
