@@ -22,6 +22,15 @@ import {
 import { confirmWithModal } from "./personal";
 import { DEFAULT_GROUP, type PassageHit, type RefDoc } from "./references";
 import { isPassageSelection } from "./passage";
+import { classifyStatement } from "./ideas";
+import {
+  filterPhrasebank,
+  phrasebankPurposeName,
+  phrasebankSectionName,
+  PHRASEBANK_PURPOSES,
+  PHRASEBANK_SECTIONS,
+} from "./phrasebank";
+import { AWL_SUBLISTS, frequencyTierLabel } from "./frequency";
 import type { ThreeOptions } from "./pipeline";
 import type { ParaphrasePrefs } from "./storage";
 export interface Host {
@@ -42,6 +51,8 @@ export interface Host {
   bankWord(word: string): BankEntry[];
   paraphraseMatch(selection: string): ParaphraseMatch | null;
   paraphraseLockedEntry(e: ParaphraseEntry): boolean;
+  phrasebankEntries(): Entry[];
+  phrasebankLocked(): boolean;
   paraphraseFrames(): Entry[];
   optionsFor(selection: string): ThreeOptions;
   optionsGated(): boolean;
@@ -192,6 +203,7 @@ export class Picker {
     const list = root.createDiv("al-results"),
       passagesEl = root.createDiv("al-passages"),
       bankEl = root.createDiv("al-bank"),
+      phrasebankEl = root.createDiv("al-phrasebank"),
       preview = root.createDiv(),
       manageEl = manage ? root.createDiv("al-manage") : null;
     let status: HTMLElement,
@@ -432,6 +444,12 @@ export class Picker {
             if (n.alternatives.length)
               parts.push("also: " + n.alternatives.slice(0, 4).join(", "));
             if (n.register) parts.push(n.register);
+            // The word's Academic Word List tier, when it has one:
+            // how core the vocabulary is, next to the register, the
+            // way the professor would flag it. Display only; the
+            // swap itself always uses the bare word.
+            const tier = frequencyTierLabel(n.chosen, AWL_SUBLISTS);
+            if (tier) parts.push(tier);
             if (n.note) parts.push(n.note);
             card.createEl("p", { text: parts.join(" · ") });
           }
@@ -519,6 +537,205 @@ export class Picker {
         renderLead();
       };
     };
+    // The academic phrasebank browser: its own section and purpose
+    // filters over its own taxonomy (phrasebank.ts), kept apart from
+    // the main library's filters because the two taxonomies differ and
+    // the stored preferences are validated against the main taxonomy
+    // only. Entries render like main library entries (title, guidance,
+    // the template with its slots marked), under the phrasebank's own
+    // lock. There is no Favorite button here: stored favorites are
+    // validated against the main library's ID shapes, which the
+    // phrasebank's IDs (bundled:thesis:01, bank:methods:001) do not
+    // match, so offering one would corrupt the stored data on load.
+    let pbSection = "",
+      pbPurpose = "",
+      pbSelected: Entry | null = null;
+    const commitPhrasebank = (e: Entry, replacing: boolean) => {
+      const t = target();
+      if (host.phrasebankLocked()) {
+        new Notice(
+          "The phrasebank is part of the full library. Unlock it under Settings → Argument Library → License.",
+        );
+        return;
+      }
+      const reason = problem(host.app, t);
+      if (reason) {
+        new Notice(reason);
+        return;
+      }
+      afterInsert();
+      try {
+        insert(host.app, t, e, replacing);
+      } catch (err) {
+        new Notice(String(err));
+      }
+    };
+    const renderPhrasebank = () => {
+      phrasebankEl.empty();
+      phrasebankEl.createEl("strong", { text: "Phrasebank" });
+      const selects = phrasebankEl.createDiv();
+      const sectionSel = selects.createEl("select", {
+        attr: { "aria-label": "Phrasebank section" },
+      });
+      sectionSel.createEl("option", { text: "All sections", value: "" });
+      for (const s of PHRASEBANK_SECTIONS)
+        sectionSel.createEl("option", { text: s.name, value: s.id });
+      sectionSel.value = pbSection;
+      sectionSel.onchange = () => {
+        pbSection = sectionSel.value;
+        pbSelected = null;
+        renderPhrasebank();
+      };
+      const purposeSel = selects.createEl("select", {
+        attr: { "aria-label": "Phrasebank purpose" },
+      });
+      purposeSel.createEl("option", { text: "All purposes", value: "" });
+      for (const p of PHRASEBANK_PURPOSES)
+        purposeSel.createEl("option", { text: p.name, value: p.id });
+      purposeSel.value = pbPurpose;
+      purposeSel.onchange = () => {
+        pbPurpose = purposeSel.value;
+        pbSelected = null;
+        renderPhrasebank();
+      };
+      const locked = host.phrasebankLocked();
+      const matches = filterPhrasebank(
+        host.phrasebankEntries(),
+        pbSection,
+        pbPurpose,
+      );
+      phrasebankEl.createEl("p", {
+        text:
+          matches.length +
+          (matches.length === 1 ? " template" : " templates") +
+          " · model sentences for each part of a research paper, with slots to fill in your own wording.",
+      });
+      const pbList = phrasebankEl.createDiv("al-results");
+      const shown = matches.slice(0, 100);
+      for (const e of shown) {
+        const b = action(pbList, locked ? e.title + " (locked)" : e.title, () => {
+          pbSelected = e;
+          renderPhrasebank();
+        });
+        b.setAttr("aria-pressed", String(pbSelected?.id === e.id));
+      }
+      if (matches.length > shown.length)
+        phrasebankEl.createEl("p", {
+          text:
+            "Showing the first " +
+            shown.length +
+            " — pick a section or purpose to narrow the list.",
+        });
+      if (locked) {
+        phrasebankEl.createEl("p", {
+          cls: "al-locked-note",
+          text: "The phrasebank is part of the full library: 860 academic sentence templates across the sections of a research paper. It unlocks with a subscription. Free licenses are available for students, educators, contributors and hardship cases; see the License section in this plugin's settings.",
+        });
+        const unlockRow = phrasebankEl.createDiv("actions");
+        action(unlockRow, "Unlock the full library", () => host.unlock());
+      }
+      const e = pbSelected;
+      if (!e || !matches.includes(e)) return;
+      const detail = phrasebankEl.createDiv();
+      detail.createEl("h3", { text: e.title });
+      detail.createEl("p", {
+        text: [
+          phrasebankSectionName(e.section),
+          ...e.purposes.map(phrasebankPurposeName),
+        ].join(" · "),
+      });
+      if (locked) {
+        detail.createEl("p", {
+          cls: "al-locked-note",
+          text: "Full library entry. This free install shows the title and guidance; the template itself unlocks with a subscription.",
+        });
+      } else {
+        const pre = detail.createEl("pre");
+        let end = 0;
+        for (const p of tokens(e)) {
+          pre.appendText(e.body.slice(end, p.at));
+          pre.createEl("mark", { text: p.token });
+          end = p.at + p.token.length;
+        }
+        pre.appendText(e.body.slice(end));
+      }
+      detail.createEl("strong", { text: "When to use" });
+      detail.createEl("p", { text: e.guidance });
+      if (!locked) {
+        const buttons = detail.createDiv("actions");
+        const t = target(),
+          hasSelection =
+            !!t && JSON.stringify(t.from) !== JSON.stringify(t.to);
+        action(buttons, hasSelection ? "Insert after selection" : "Insert", () =>
+          commitPhrasebank(e, false),
+        );
+        if (hasSelection)
+          action(buttons, "Replace selection", () =>
+            commitPhrasebank(e, true),
+          );
+      }
+    };
+    // Paraphrasing ideas: read the current selection as a statement in
+    // a paper, name what it is doing, and route to the phrasebank
+    // templates written for that job (ideas.ts). Rendered on demand
+    // under the paraphrase content and kept across lead re-renders
+    // while the selection it was asked for stands.
+    let ideasFor: string | null = null;
+    const renderIdeas = (text: string) => {
+      const routes = classifyStatement(text);
+      if (!routes.length) {
+        leadEl.createEl("p", {
+          text: "No clear statement type spotted in that text. Browse the Phrasebank by section instead.",
+        });
+        return;
+      }
+      const locked = host.phrasebankLocked();
+      leadEl.createEl("p", {
+        text:
+          "This reads as: " +
+          phrasebankSectionName(routes[0].section) +
+          " · " +
+          phrasebankPurposeName(routes[0].purpose),
+      });
+      for (const route of routes) {
+        const matches = filterPhrasebank(
+          host.phrasebankEntries(),
+          route.section,
+          route.purpose,
+        );
+        const rowEl = leadEl.createDiv("actions");
+        rowEl.createSpan({
+          text:
+            phrasebankSectionName(route.section) +
+            " · " +
+            phrasebankPurposeName(route.purpose) +
+            " (" +
+            matches.length +
+            ")",
+        });
+        action(rowEl, "Show in Phrasebank", () => {
+          pbSection = route.section;
+          pbPurpose = route.purpose;
+          pbSelected = null;
+          renderPhrasebank();
+          phrasebankEl.scrollIntoView({ block: "nearest" });
+        });
+        // Template bodies are the subscription content, so a locked
+        // install gets the routes and counts only, the same treatment
+        // locked entries get in the main list.
+        if (!locked)
+          for (const e of matches.slice(0, 3))
+            leadEl.createEl("p", { text: e.body });
+      }
+      if (locked) {
+        leadEl.createEl("p", {
+          cls: "al-locked-note",
+          text: "The phrasebank templates behind these routes are part of the full library and unlock with a subscription.",
+        });
+        const unlockRow = leadEl.createDiv("actions");
+        action(unlockRow, "Unlock the full library", () => host.unlock());
+      }
+    };
     // The lead section, rebuilt whenever the selection changes. A
     // paraphrase miss is stated plainly and answered with the existing
     // paraphrase frames from the main library; nothing is dressed up as
@@ -599,6 +816,19 @@ export class Picker {
             action(listEl, r, () => commitParaphrase(r, m));
         }
       }
+      // Paraphrasing ideas sit with the paraphrase content they
+      // describe: one button, and the routes render under it while
+      // the selection they were asked for stands.
+      if (sel) {
+        const ideasRow = leadEl.createDiv("actions");
+        action(ideasRow, "Paraphrasing ideas", () => {
+          ideasFor = ideasFor === sel ? null : sel;
+          renderLead();
+        });
+        if (ideasFor === sel) renderIdeas(sel);
+      } else {
+        ideasFor = null;
+      }
       renderParaphraseSettings();
       leadEl.createEl("strong", { text: "Synonyms" });
       if (!sel) {
@@ -629,8 +859,15 @@ export class Picker {
         rowEl.createSpan({ text: hit.register + " · " + hit.group });
         if (!locked) {
           const alts = rowEl.createDiv("actions");
-          for (const alt of hit.alternatives)
-            action(alts, alt, () => commitBank(alt));
+          for (const alt of hit.alternatives) {
+            // An Academic Word List tier rides on the button's label
+            // when the word is listed; the click still swaps in the
+            // bare word, never the label.
+            const tier = frequencyTierLabel(alt, AWL_SUBLISTS);
+            action(alts, tier ? alt + " · " + tier : alt, () =>
+              commitBank(alt),
+            );
+          }
           if (hit.note) rowEl.createEl("p", { text: hit.note });
         }
       }
@@ -736,8 +973,12 @@ export class Picker {
           });
           if (!bankIsLocked) {
             const alts = rowEl.createDiv("actions");
-            for (const alt of hit.alternatives)
-              action(alts, alt, () => commitBank(alt));
+            for (const alt of hit.alternatives) {
+              const tier = frequencyTierLabel(alt, AWL_SUBLISTS);
+              action(alts, tier ? alt + " · " + tier : alt, () =>
+                commitBank(alt),
+              );
+            }
             if (hit.note) rowEl.createEl("p", { text: hit.note });
           }
         }
@@ -750,6 +991,7 @@ export class Picker {
           action(unlockRow, "Unlock the full library", () => host.unlock());
         }
       }
+      renderPhrasebank();
       const renderManage = () => {
         if (!manageEl) return;
         manageEl.empty();

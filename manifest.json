@@ -1,10 +1,10 @@
 {
 	"author": "Argument Library contributors",
-	"description": "Browse writing patterns and insert them into a note. Free starter library; a subscription unlocks all 326 entries, the Academic introductions set, a 95-headword word bank and a 204-phrase paraphrase library, plus new entries monthly.",
+	"description": "Browse writing patterns and insert them into a note. Free starter library; a subscription unlocks all 326 entries, a 95-headword word bank, a 204-phrase paraphrase library and an 860-template academic phrasebank.",
 	"fundingUrl": "https://www.buymeacoffee.com/raiderj77t",
 	"id": "argument-library",
 	"isDesktopOnly": true,
 	"minAppVersion": "1.15.1",
 	"name": "Argument Library",
-	"version": "1.8.0"
+	"version": "1.9.0"
 }

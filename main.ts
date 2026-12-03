@@ -55,6 +55,12 @@ import {
   type ParaphraseMatch,
 } from "./paraphrases";
 import { introductionEntries } from "./introductions";
+import {
+  phrasebankEntries as allPhrasebankEntries,
+  phrasebankLocked as phrasebankIsLocked,
+  validatePhrasebank,
+  PHRASEBANK_VEST_ID,
+} from "./phrasebank";
 import { taxonomy } from "./core";
 import {
   DEFAULT_GROUP,
@@ -177,7 +183,7 @@ export default class ArgumentLibrary extends Plugin {
     if (s.vestedIds || s.legacy || !vestingEarned(license, new Date())) return;
     await this.store.update({
       ...s,
-      vestedIds: [...this.bundled.map((e) => e.id), BANK_VEST_ID, PARAPHRASE_VEST_ID],
+      vestedIds: [...this.bundled.map((e) => e.id), BANK_VEST_ID, PARAPHRASE_VEST_ID, PHRASEBANK_VEST_ID],
       vestedAt: new Date().toISOString(),
     });
   }
@@ -309,6 +315,21 @@ export default class ArgumentLibrary extends Plugin {
       this.paraphrases,
       paraphraseIsLocked(this.access()),
     );
+  }
+  // The academic phrasebank: 860 sentence templates on the rhetorical
+  // taxonomy of a research paper, in their own data file with their
+  // own taxonomy (phrasebank.ts). Subscription content under the word
+  // bank's rule: a license opens it, vesting covers it through its
+  // marker, and neither the starter set nor Legacy status opens it.
+  // It is not merged into this.bundled: the main library's files and
+  // taxonomy are pinned, and the phrasebank's IDs and sections follow
+  // its own conventions.
+  phrasebank: Entry[] = allPhrasebankEntries;
+  phrasebankEntries() {
+    return this.phrasebank;
+  }
+  phrasebankLocked() {
+    return phrasebankIsLocked(this.access());
   }
   // The passage flow: a selection of a sentence or more becomes three
   // verified options (Light, Moderate, Substantial) built by
@@ -567,6 +588,7 @@ export default class ArgumentLibrary extends Plugin {
     validate(this.bundled, "bundled");
     validateBank(bankEntries);
     validateParaphrases(paraphraseEntries);
+    validatePhrasebank(allPhrasebankEntries);
     this.registerView(TYPE, (l) => new LibraryView(l, this));
     const w = this.app.workspace;
     const current = () => w.getActiveViewOfType(MarkdownView);
