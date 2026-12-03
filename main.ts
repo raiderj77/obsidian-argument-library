@@ -348,6 +348,7 @@ export default class ArgumentLibrary extends Plugin {
       preserveVoice: p.preserveVoice,
       concise: p.concise,
       tone: p.tone,
+      professorMode: p.professorMode,
     };
   }
   paraphrasePrefsState() {

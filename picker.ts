@@ -421,6 +421,21 @@ export class Picker {
           card.createEl("p", {
             text: "A stronger rewrite at this level was set aside because it could not be verified against your original; this is the safer option.",
           });
+        // The professor's notes: what this option changed each word
+        // to, what else the word could have been, and how the
+        // alternatives differ, so the swap teaches instead of just
+        // landing. Only present when professor mode built the options.
+        if (option.notes.length) {
+          card.createEl("p", { text: "Professor's notes" });
+          for (const n of option.notes.slice(0, 8)) {
+            const parts = [n.original + " -> " + n.chosen];
+            if (n.alternatives.length)
+              parts.push("also: " + n.alternatives.slice(0, 4).join(", "));
+            if (n.register) parts.push(n.register);
+            if (n.note) parts.push(n.note);
+            card.createEl("p", { text: parts.join(" · ") });
+          }
+        }
         const rowEl = card.createDiv("actions");
         action(rowEl, "Use this option", () => commitOption(option.text));
         action(rowEl, "Copy", () => {
@@ -462,6 +477,9 @@ export class Picker {
           renderLead();
         };
       };
+      toggle("Professor mode", prefs.professorMode, (v) => ({
+        professorMode: v,
+      }));
       toggle("Preserve my voice", prefs.preserveVoice, (v) => ({
         preserveVoice: v,
       }));

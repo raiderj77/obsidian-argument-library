@@ -6,8 +6,8 @@ export interface LicenseState {key:string;activationId?:string;validatedAt?:stri
 // read leniently so data written before they existed loads with the
 // defaults, and never travel in exports. doNotChange is one word or
 // phrase per line, exactly as the writer typed it in the panel.
-export interface ParaphrasePrefs {doNotChange:string;minimalChange:boolean;preserveVoice:boolean;concise:boolean;tone:'neutral'|'formal'|'natural'|'simpler'}
-export const DEFAULT_PARAPHRASE_PREFS:ParaphrasePrefs={doNotChange:'',minimalChange:false,preserveVoice:true,concise:false,tone:'neutral'};
+export interface ParaphrasePrefs {doNotChange:string;minimalChange:boolean;preserveVoice:boolean;concise:boolean;tone:'neutral'|'formal'|'natural'|'simpler';professorMode:boolean}
+export const DEFAULT_PARAPHRASE_PREFS:ParaphrasePrefs={doNotChange:'',minimalChange:false,preserveVoice:true,concise:false,tone:'neutral',professorMode:true};
 function readParaphrasePrefs(value:unknown):ParaphrasePrefs{
  const out={...DEFAULT_PARAPHRASE_PREFS};
  if(!value||typeof value!=='object')return out;
@@ -17,6 +17,7 @@ function readParaphrasePrefs(value:unknown):ParaphrasePrefs{
  if(typeof p.preserveVoice==='boolean')out.preserveVoice=p.preserveVoice;
  if(typeof p.concise==='boolean')out.concise=p.concise;
  if(p.tone==='formal'||p.tone==='natural'||p.tone==='simpler'||p.tone==='neutral')out.tone=p.tone;
+ if(typeof p.professorMode==='boolean')out.professorMode=p.professorMode;
  return out;
 }
 export interface State {schemaVersion:1;personal:Entry[];favorites:string[];preferences:Filter;license:LicenseState|null;legacy?:boolean;vestedIds?:string[];vestedAt?:string;references:RefDoc[];refGroups:string[];panelPlacement:'side'|'bottom';paraphrasePrefs:ParaphrasePrefs}

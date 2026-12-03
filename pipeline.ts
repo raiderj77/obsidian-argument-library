@@ -12,11 +12,13 @@
 // replaced by the next safer option, and the safest floor is the
 // grammar-fixed original itself. No change beats an unsafe change.
 
+import { bankForWord } from './bank';
 import type { BankEntry } from './bank';
 import type { ParaphraseEntry } from './paraphrases';
 import { FREE_PARAPHRASES } from './paraphrases';
 import {
 	confidenceForReason,
+	currentReplacement,
 	paraphrasePassage,
 	renderPassage,
 	specLabelForReason,
@@ -41,6 +43,13 @@ export interface PipelinePrefs {
 	/** Drop swaps that make the text longer. */
 	concise: boolean;
 	tone: TonePreference;
+	/** The professor's posture (Jason, 2026-12-02): synonyms lead, so
+	 * word swaps are offered at every level instead of being reverted
+	 * by Preserve my voice, each option carries teaching notes on the
+	 * words it changed, and Substantial leans on the academic register.
+	 * Precision over cleverness: a synonym that does not fit the
+	 * writing is worse than no synonym at all. */
+	professorMode: boolean;
 }
 
 export const DEFAULT_PIPELINE_PREFS: PipelinePrefs = {
@@ -49,6 +58,7 @@ export const DEFAULT_PIPELINE_PREFS: PipelinePrefs = {
 	preserveVoice: true,
 	concise: false,
 	tone: 'neutral',
+	professorMode: true,
 };
 
 /**
@@ -90,6 +100,11 @@ export interface PipelineOption {
 	fixes: TextFix[];
 	/** Explanation lines for the changes this option makes. */
 	changes: ChangeSummaryLine[];
+	/** The professor's teaching notes for this option: what each
+	 * changed word became, what else it could have been, and how the
+	 * alternatives differ. Empty unless professor mode built the
+	 * options. */
+	notes: ProfessorNote[];
 	/** Set when verification rejected this level and a safer option
 	 * was substituted; names the level actually used. */
 	fellBackFrom: ParaphraseStrength | null;
@@ -181,43 +196,110 @@ export function summarizeChanges(
 	);
 }
 
-/** Bias a result's group choices toward a tone preference by picking,
- * per group, the alternative that fits: the shortest for simpler
- * wording, the longest for a more formal register. Neutral and
- * natural keep the engine's own ordering. */
-function applyToneBias(result: PassageResult, tone: TonePreference): void {
-	if (tone !== 'simpler' && tone !== 'formal') return;
-	const byGroup = new Map<string, Map<number, string>>();
+export interface ProfessorNote {
+	/** The word or phrase as the writer wrote it. */
+	original: string;
+	/** The replacement this option uses for it. */
+	chosen: string;
+	/** The other alternatives the bank or the phrase offers. */
+	alternatives: string[];
+	/** The bank register the word's entry belongs to ('' for phrases,
+	 * which carry no register). */
+	register: string;
+	/** The bank's usage note for the word, when it has one: how the
+	 * alternatives differ in shade, register, or company kept. */
+	note?: string;
+}
+
+/**
+ * The professor's notes on one option: for every applied word or
+ * phrase swap, the replacement chosen, the alternatives that were
+ * passed over, and the bank's register and usage note, so the writer
+ * learns the range of the word instead of just receiving a swap.
+ * Groups that are reverted, and swaps whose chosen text is the
+ * original wording, teach nothing and are left out.
+ */
+export function professorNotes(
+	result: PassageResult,
+	bank: BankEntry[],
+	limit = 12,
+): ProfessorNote[] {
+	const notes: ProfessorNote[] = [];
+	const seen = new Set<string>();
 	for (const segment of result.segments) {
+		if (notes.length >= limit) break;
 		if (segment.type !== 'swap') continue;
 		const swap = segment.swap;
-		let options = byGroup.get(swap.groupKey);
-		if (!options) {
-			options = new Map();
-			byGroup.set(swap.groupKey, options);
-		}
-		swap.options.forEach((option, at) => {
-			const id = swap.optionIds[at];
-			if (id !== undefined && !options.has(id)) options.set(id, option);
-		});
-	}
-	for (const [groupKey, options] of byGroup) {
-		const group = result.groups.get(groupKey);
-		if (!group || group.choice < 0 || options.size < 2) continue;
-		let bestId = group.choice;
-		let bestLength = options.get(group.choice)?.length ?? -1;
-		for (const [id, option] of options) {
-			const better =
-				tone === 'simpler'
-					? option.length < bestLength
-					: option.length > bestLength;
-			if (better) {
-				bestId = id;
-				bestLength = option.length;
+		if (
+			swap.reason !== 'Word choice improved' &&
+			swap.reason !== 'Meaning-preserving phrase change'
+		)
+			continue;
+		if (seen.has(swap.groupKey)) continue;
+		seen.add(swap.groupKey);
+		const group = result.groups.get(swap.groupKey);
+		if (!group || group.choice < 0) continue;
+		const chosen = currentReplacement(result, swap);
+		if (chosen === swap.original) continue;
+		if (swap.groupKey.startsWith('word:')) {
+			const entries = bankForWord(
+				bank,
+				swap.groupKey.slice('word:'.length),
+			);
+			const alternatives: string[] = [];
+			for (const entry of entries) {
+				for (const alternative of entry.alternatives) {
+					if (
+						alternative.toLowerCase() !== chosen.toLowerCase() &&
+						alternative.toLowerCase() !==
+							swap.original.toLowerCase() &&
+						!alternatives.includes(alternative)
+					)
+						alternatives.push(alternative);
+				}
 			}
+			notes.push({
+				original: swap.original,
+				chosen,
+				alternatives,
+				register: entries[0]?.register ?? '',
+				note: entries.find((entry) => entry.note)?.note,
+			});
+		} else {
+			notes.push({
+				original: swap.original,
+				chosen,
+				alternatives: swap.options.filter(
+					(option) => option !== chosen && option !== swap.original,
+				),
+				register: '',
+			});
 		}
-		group.choice = bestId;
 	}
+	return notes;
+}
+
+const FORMAL_REGISTERS = ['Academic', 'Formal', 'Professional'];
+const PLAIN_REGISTERS = ['General'];
+
+/**
+ * Which bank registers supply a level's alternatives first. Tone is
+ * honored through register, never word length: More formal puts the
+ * academic and formal registers first at every level, Simpler wording
+ * puts the general register first, and in professor mode Substantial
+ * is the elevated version, so it draws on the formal registers unless
+ * the writer asked for plainer words. Anything else keeps the bank's
+ * own ordering.
+ */
+function registerPreferenceFor(
+	prefs: PipelinePrefs,
+	level: ParaphraseStrength,
+): string[] | undefined {
+	if (prefs.tone === 'formal') return FORMAL_REGISTERS;
+	if (prefs.tone === 'simpler') return PLAIN_REGISTERS;
+	if (prefs.professorMode && level === 'substantial')
+		return FORMAL_REGISTERS;
+	return undefined;
 }
 
 /** Post-choice preference filters, applied per group. */
@@ -237,6 +319,7 @@ function applyPreferenceFilters(
 		if (!group || group.choice < 0) continue;
 		if (
 			prefs.preserveVoice &&
+			!prefs.professorMode &&
 			level !== 'substantial' &&
 			swap.reason === 'Word choice improved'
 		) {
@@ -303,8 +386,8 @@ function buildLevel(
 	const result = paraphrasePassage(baseText, paraphrases, bank, version, {
 		strength: level,
 		protectedPhrases,
+		registerPreference: registerPreferenceFor(prefs, level),
 	});
-	applyToneBias(result, prefs.tone);
 	applyPreferenceFilters(result, level, prefs);
 	const candidateText = renderPassage(result);
 	const report = verifyPreservation(originalText, candidateText);
@@ -355,6 +438,9 @@ export function buildThreeOptions(
 			text: renderPassage(result),
 			fixes: fixed.fixes,
 			changes: summarizeChanges(result, fixed.fixes),
+			notes: prefs.professorMode
+				? professorNotes(result, bank)
+				: [],
 			fellBackFrom,
 			unchanged: renderPassage(result) === baseText,
 			version: 1,

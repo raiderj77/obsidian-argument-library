@@ -48,6 +48,34 @@ export interface PassageOptions {
 	strength?: ParaphraseStrength;
 	/** Extra protected words/phrases beyond the built-in list. */
 	protectedPhrases?: string[];
+	/** Registers to prefer, earliest first. When set, the engine works
+	 * on a copy of the bank sorted so entries in a preferred register
+	 * come before the rest; alternatives are ordered by register, never
+	 * by word length, so a longer word is never mistaken for a more
+	 * formal one. */
+	registerPreference?: string[];
+}
+
+/** A stable copy of the bank with preferred registers first: entries
+ * whose register appears in the preference list sort by that position,
+ * unlisted registers go last, and the original order is preserved
+ * within each rank. */
+function orderBankByRegister(
+	entries: BankEntry[],
+	preference: string[],
+): BankEntry[] {
+	const rank = (register: string): number => {
+		const at = preference.indexOf(register);
+		return at === -1 ? preference.length : at;
+	};
+	return entries
+		.map((entry, index) => ({ entry, index }))
+		.sort(
+			(a, b) =>
+				rank(a.entry.register) - rank(b.entry.register) ||
+				a.index - b.index,
+		)
+		.map(({ entry }) => entry);
 }
 
 export interface PassageSwap {
@@ -233,6 +261,282 @@ function inflect(stem: string, inflection: Inflection): string | null {
 		return stem + stem.charAt(stem.length - 1) + 'ing';
 	}
 	return stem + 'ing';
+}
+
+// ---- part-of-speech guard ------------------------------------------------------
+//
+// The bank's group names carry part-of-speech labels (Academic nouns,
+// Academic verbs, Academic adjectives, and so on), and every
+// alternative inside a labeled entry is evidence for that part of
+// speech. The guard exists because a bare -s is ambiguous: "claims"
+// in "weak claims" is a plural noun, but the bank's claim entry lists
+// verb alternatives (argue, assert, contend), and inflecting one of
+// those produced "weak argues", a swap that does not line up with the
+// writing and draws bad reviews. When the surrounding words identify
+// the token's part of speech, alternatives whose evidence conflicts
+// are withheld for that occurrence; when an evidenced alternative
+// exists it wins over unevidenced ones. The writer's own word is
+// never a wrong answer, so a fully filtered pool simply means no
+// swap for that occurrence.
+
+type Pos = 'noun' | 'verb' | 'adjective' | 'adverb';
+type PosContext = Pos | 'nounOrAdjective';
+
+function posOfGroup(group: string): Pos | null {
+	const name = group.toLowerCase();
+	if (name.includes('noun')) return 'noun';
+	if (name.includes('verb')) return 'verb';
+	if (name.includes('adject')) return 'adjective';
+	if (name.includes('adverb')) return 'adverb';
+	return null;
+}
+
+// This bank's group names mostly do not carry part-of-speech labels
+// (the Academic set is one flat "Synonyms" group), so the labeled-group
+// evidence above attests only a handful of stems. Each entry in this
+// bank is still one sense, and its alternatives make that sense plain,
+// so the entries are classified here by group and headword, the same
+// kind of hand-curated per-word safety data as
+// PASSAGE_EXCLUDED_ALTERNATIVES below. Function-word entries (because,
+// but, during, a lot of) are deliberately left unclassified.
+const ENTRY_POS: Record<string, Pos> = {
+	'Synonyms:address': 'verb',
+	'Synonyms:affect': 'verb',
+	'Synonyms:analyse': 'verb',
+	'Synonyms:apply': 'verb',
+	'Synonyms:argue': 'verb',
+	'Synonyms:assess': 'verb',
+	'Synonyms:assume': 'verb',
+	'Synonyms:challenge': 'verb',
+	'Synonyms:claim': 'verb',
+	'Synonyms:compare': 'verb',
+	'Synonyms:conclude': 'verb',
+	'Synonyms:consider': 'verb',
+	'Synonyms:contrast': 'verb',
+	'Synonyms:contribute': 'verb',
+	'Synonyms:decrease': 'verb',
+	'Synonyms:define': 'verb',
+	'Synonyms:describe': 'verb',
+	'Synonyms:determine': 'verb',
+	'Synonyms:discuss': 'verb',
+	'Synonyms:emphasise': 'verb',
+	'Synonyms:establish': 'verb',
+	'Synonyms:evaluate': 'verb',
+	'Synonyms:examine': 'verb',
+	'Synonyms:explain': 'verb',
+	'Synonyms:explore': 'verb',
+	'Synonyms:get': 'verb',
+	'Synonyms:help': 'verb',
+	'Synonyms:highlight': 'verb',
+	'Synonyms:identify': 'verb',
+	'Synonyms:illustrate': 'verb',
+	'Synonyms:important': 'adjective',
+	'Synonyms:improve': 'verb',
+	'Synonyms:increase': 'verb',
+	'Synonyms:indicate': 'verb',
+	'Synonyms:influence': 'verb',
+	'Synonyms:investigate': 'verb',
+	'Synonyms:reflect': 'verb',
+	'Synonyms:regularly': 'adverb',
+	'Synonyms:reveal': 'verb',
+	'Synonyms:show': 'verb',
+	'Synonyms:suggest': 'verb',
+	'Synonyms:support': 'verb',
+	'Synonyms:use': 'verb',
+	'Business & Professional Language:goal': 'noun',
+	'Business & Professional Language:project': 'noun',
+	'Business & Professional Language:efficiency': 'noun',
+	'Business & Professional Language:profit': 'noun',
+	'Business & Professional Language:invest': 'verb',
+	'Business & Professional Language:negotiate': 'verb',
+	'Business & Professional Language:career': 'noun',
+	'Persuasive Speaking Vocabulary:convince': 'verb',
+	'Persuasive Speaking Vocabulary:support': 'verb',
+	'Persuasive Speaking Vocabulary:challenge': 'verb',
+	'Persuasive Speaking Vocabulary:emphasize': 'verb',
+	'Persuasive Speaking Vocabulary:recommend': 'verb',
+	'Persuasive Speaking Vocabulary:oppose': 'verb',
+	'Persuasive Speaking Vocabulary:agreement': 'noun',
+	'Leadership & Authority:lead': 'verb',
+	'Leadership & Authority:delegate': 'verb',
+	'Leadership & Authority:inspire': 'verb',
+	'Leadership & Authority:decision': 'noun',
+	'Leadership & Authority:responsibility': 'noun',
+	'Leadership & Authority:vision': 'noun',
+	'High-Impact Business Vocabulary:growth': 'noun',
+	'High-Impact Business Vocabulary:opportunity': 'noun',
+	'High-Impact Business Vocabulary:challenge': 'noun',
+	'High-Impact Business Vocabulary:customer': 'noun',
+	'High-Impact Business Vocabulary:revenue': 'noun',
+	'High-Impact Business Vocabulary:partnership': 'noun',
+	'High-Impact Business Vocabulary:innovation': 'noun',
+	'High-Impact Business Vocabulary:competitive': 'adjective',
+};
+
+/** Map each single-word stem to the parts of speech the bank's
+ * labeled entries attest for it (as a headword or an alternative). */
+function buildStemPos(entries: BankEntry[]): Map<string, Set<Pos>> {
+	const map = new Map<string, Set<Pos>>();
+	const add = (word: string, pos: Pos): void => {
+		const key = word.trim().toLowerCase();
+		if (!key || key.includes(' ') || key.includes("'")) return;
+		const set = map.get(key) ?? new Set<Pos>();
+		set.add(pos);
+		map.set(key, set);
+	};
+	for (const entry of entries) {
+		const pos =
+			posOfGroup(entry.group) ??
+			ENTRY_POS[
+				`${entry.group}:${entry.headword.trim().toLowerCase()}`
+			] ??
+			null;
+		if (!pos) continue;
+		add(entry.headword, pos);
+		for (const alternative of entry.alternatives) add(alternative, pos);
+	}
+	return map;
+}
+
+const DETERMINERS = new Set([
+	'the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your',
+	'his', 'her', 'its', 'our', 'their', 'no', 'any', 'some', 'each',
+	'every', 'either', 'neither', 'another',
+]);
+const PREPOSITIONS = new Set([
+	'of', 'in', 'on', 'at', 'by', 'for', 'with', 'about', 'against',
+	'between', 'among', 'through', 'during', 'under', 'over', 'from',
+	'into', 'upon', 'within', 'without', 'toward', 'towards', 'across',
+	'behind', 'beyond', 'before', 'after', 'per', 'via',
+]);
+const MODALS = new Set([
+	'will', 'would', 'can', 'could', 'shall', 'should', 'may', 'might',
+	'must',
+]);
+const SUBJECT_PRONOUNS = new Set([
+	'i', 'you', 'he', 'she', 'it', 'we', 'they', 'who',
+]);
+const COPULA = new Set([
+	'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+]);
+const PERFECT_AUXILIARIES = new Set(['has', 'have', 'had']);
+const DO_SUPPORT = new Set(['do', 'does', 'did']);
+const OBJECT_PRONOUNS = new Set([
+	'it', 'them', 'him', 'her', 'us', 'me',
+]);
+const DEGREE_ADVERBS = new Set([
+	'very', 'more', 'most', 'quite', 'rather', 'highly', 'increasingly',
+	'so', 'too',
+]);
+// Common adjectives this small bank does not attest. An adjective
+// directly before a token is a strong noun signal ("weak claims",
+// "final draft"), so these are trusted as context evidence the way
+// Reword's larger bank trusts its own attested adjectives.
+const SIGNAL_ADJECTIVES = new Set([
+	'weak', 'strong', 'clear', 'significant', 'main', 'key', 'major',
+	'minor', 'central', 'primary', 'final', 'regular', 'specific',
+	'particular', 'general', 'previous', 'current', 'recent', 'social',
+	'economic', 'political', 'cultural', 'human', 'natural', 'local',
+	'national', 'global', 'various', 'different', 'similar',
+	'available', 'possible', 'likely', 'certain', 'common', 'standard',
+	'traditional', 'effective', 'efficient', 'consistent', 'reliable',
+	'valid', 'relevant', 'appropriate', 'sufficient', 'necessary',
+	'essential', 'critical', 'crucial', 'fundamental', 'basic',
+	'complex', 'simple', 'direct', 'indirect', 'positive', 'negative',
+]);
+
+/**
+ * The part of speech the words around a token point to, or null when
+ * the context does not say. Only function words and bank-attested
+ * adjectives are trusted as signals; anything uncertain stays null
+ * and the pool is left alone.
+ */
+function tokenContextPos(
+	text: string,
+	tokens: RegExpMatchArray[],
+	at: number,
+	inflection: Inflection,
+	stemPos: Map<string, Set<Pos>>,
+): PosContext | null {
+	const match = tokens[at];
+	if (!match || match.index === undefined) return null;
+	const start = match.index;
+	const end = start + match[0].length;
+	const neighbor = (raw: string | undefined): string | null =>
+		raw ? raw.toLowerCase() : null;
+	let prev: string | null = null;
+	const prevMatch = tokens[at - 1];
+	if (prevMatch && prevMatch.index !== undefined) {
+		const gap = text.slice(prevMatch.index + prevMatch[0].length, start);
+		if (!/[.!?]/.test(gap)) prev = neighbor(prevMatch[0]);
+	}
+	let next: string | null = null;
+	const nextMatch = tokens[at + 1];
+	if (nextMatch && nextMatch.index !== undefined) {
+		const gap = text.slice(end, nextMatch.index);
+		if (!/[.!?]/.test(gap)) next = neighbor(nextMatch[0]);
+	}
+	if (prev !== null) {
+		if (MODALS.has(prev) || prev === 'to') return 'verb';
+		if (SUBJECT_PRONOUNS.has(prev) || DO_SUPPORT.has(prev))
+			return 'verb';
+		if (COPULA.has(prev)) {
+			// After a copula, a participle is a verb ("is changing",
+			// "was changed"); a base or -s form is the complement, a
+			// noun or adjective ("is important", "is central").
+			return inflection === 'ing' || inflection === 'past'
+				? 'verb'
+				: 'nounOrAdjective';
+		}
+		if (
+			PERFECT_AUXILIARIES.has(prev) &&
+			(inflection === 'past' || inflection === 'ing')
+		)
+			return 'verb';
+		if (PREPOSITIONS.has(prev) && inflection !== 'ing') return 'noun';
+		if (DETERMINERS.has(prev)) return 'nounOrAdjective';
+		if (DEGREE_ADVERBS.has(prev)) return 'adjective';
+		const prevPos = stemPos.get(prev);
+		if (prevPos && prevPos.size === 1 && prevPos.has('adjective'))
+			return 'noun';
+		if (SIGNAL_ADJECTIVES.has(prev)) return 'noun';
+	}
+	if (next !== null) {
+		if (DETERMINERS.has(next) || OBJECT_PRONOUNS.has(next))
+			return 'verb';
+	}
+	return null;
+}
+
+/**
+ * Restrict a word's alternative pool for one occurrence to the stems
+ * that fit its context. Evidenced fitting stems win outright; when
+ * none fit, stems with no conflicting evidence remain; when only
+ * conflicting stems remain, the pool empties and the word is kept.
+ */
+function filterPoolByPos(
+	pool: string[],
+	context: PosContext,
+	stemPos: Map<string, Set<Pos>>,
+): { stem: string; stemIndex: number }[] {
+	const fits = (stem: string): boolean => {
+		const evidence = stemPos.get(stem.toLowerCase());
+		if (!evidence) return false;
+		if (context === 'nounOrAdjective')
+			return evidence.has('noun') || evidence.has('adjective');
+		return evidence.has(context);
+	};
+	const conflicts = (stem: string): boolean => {
+		const evidence = stemPos.get(stem.toLowerCase());
+		if (!evidence) return false;
+		if (context === 'nounOrAdjective')
+			return !evidence.has('noun') && !evidence.has('adjective');
+		return !evidence.has(context);
+	};
+	const indexed = pool.map((stem, stemIndex) => ({ stem, stemIndex }));
+	const evidenced = indexed.filter(({ stem }) => fits(stem));
+	if (evidenced.length > 0) return evidenced;
+	return indexed.filter(({ stem }) => !conflicts(stem));
 }
 
 // ---- option pools --------------------------------------------------------------
@@ -662,6 +966,9 @@ export function paraphrasePassage(
 	options: PassageOptions = {},
 ): PassageResult {
 	const strength = options.strength ?? 'moderate';
+	const bank = options.registerPreference?.length
+		? orderBankByRegister(bankEntries, options.registerPreference)
+		: bankEntries;
 	const protectedTerms = mergeProtectedPhrases(options.protectedPhrases);
 	const groups = new Map<string, PassageGroup>();
 	const ensureGroup = (key: string, optionCount: number): PassageGroup => {
@@ -684,10 +991,10 @@ export function paraphrasePassage(
 	const candidates = [
 		...structuralCandidates(text, strength),
 		...paraphraseCandidates(text, paraphraseEntries),
-		...bankPhraseCandidates(text, bankEntries),
+		...bankPhraseCandidates(text, bank),
 		...(strength === 'light'
 			? []
-			: connectiveCandidates(text, bankEntries)),
+			: connectiveCandidates(text, bank)),
 	].sort(
 		(a, b) =>
 			b.end - b.start - (a.end - a.start) || a.start - b.start,
@@ -743,7 +1050,7 @@ export function paraphrasePassage(
 	// misfire on ordinary uses (the ordinal "first", the adverb "then"),
 	// so they only take part through the phrase layer above.
 	const index = new Map<string, BankEntry[]>();
-	for (const entry of bankEntries) {
+	for (const entry of bank) {
 		if (entry.headword.includes(' ')) continue;
 		if (entry.group === 'Linking phrases') continue;
 		const key = entry.headword.trim().toLowerCase();
@@ -756,8 +1063,12 @@ export function paraphrasePassage(
 	}
 	const inPhrase = (start: number, end: number): boolean =>
 		acceptedSpans.some((span) => start < span.end && end > span.start);
+	const stemPos = buildStemPos(bank);
 	const tokenFinder = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
-	for (const match of text.matchAll(tokenFinder)) {
+	const allTokens = [...text.matchAll(tokenFinder)];
+	for (let ti = 0; ti < allTokens.length; ti++) {
+		const match = allTokens[ti];
+		if (!match || match.index === undefined) continue;
 		const token = match[0];
 		const start = match.index;
 		const end = start + token.length;
@@ -769,9 +1080,22 @@ export function paraphrasePassage(
 			index.get(analysis.headword) ?? [],
 		);
 		if (pool.length === 0) continue;
+		// Part-of-speech guard: when the surrounding words identify
+		// this occurrence as (say) a noun, verb-only alternatives are
+		// withheld for it, so a plural noun can never become a verb.
+		const context = tokenContextPos(
+			text,
+			allTokens,
+			ti,
+			analysis.inflection,
+			stemPos,
+		);
+		const usable = context
+			? filterPoolByPos(pool, context, stemPos)
+			: pool.map((stem, stemIndex) => ({ stem, stemIndex }));
 		const options: string[] = [];
 		const optionIds: number[] = [];
-		pool.forEach((stem, stemIndex) => {
+		usable.forEach(({ stem, stemIndex }) => {
 			const inflected = inflect(stem, analysis.inflection);
 			if (!inflected) return;
 			if (inflected === token.toLowerCase()) return;
