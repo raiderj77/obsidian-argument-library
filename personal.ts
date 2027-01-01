@@ -348,12 +348,12 @@ export class LibrarySettings extends PluginSettingTab {
     } else {
       license.push(
         para(
-          "This install runs the free starter library: 60 of the 240 entries, 10 per section, enough to write a full essay. Your personal entries are never gated. A subscription ($3 a month or $30 a year) unlocks all 240 entries plus at least 10 new entries every month, and one license covers your own computers. Subscribe for 12 months in a row and the library as it stands then becomes yours permanently, even if you cancel afterwards.",
+          `This install runs the free starter library: 60 of the ${this.p.bundled.length} bundled writing entries, 10 per original section, and 20 paraphrase phrases. Your personal entries are never gated. A subscription ($3 a month or $30 a year) unlocks the full writing library, word bank, full paraphrase library and ${this.p.phrasebank.length}-template academic phrasebank, plus at least 10 new entries every month. One license covers your own computers. Subscribe for 12 months in a row and the library as it stands then becomes yours permanently, even if you cancel afterwards.`,
         ),
       );
       license.push({
         name: "License key",
-        desc: "Subscribed? Paste the key from your order email. It is checked once against Polar (the only network call this plugin makes), then stored on this device; the library works offline after that.",
+        desc: "Subscribed? Paste the key from your order email. It is checked against Polar on activation and occasionally when you are online (the plugin's only network use). The verified key is stored on this device; the library works offline after activation.",
         render: (setting) => {
           let keyInput: HTMLInputElement;
           setting

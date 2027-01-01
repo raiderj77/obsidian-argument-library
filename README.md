@@ -1,6 +1,12 @@
 # Argument Library
 
-Argument Library 1.6.0 is a local desktop Obsidian plugin for finding a writing pattern by section and purpose. Its 326 bundled entries include sentence patterns, paragraph frameworks, transitions and a full set of essay introduction templates. Every entry has usage guidance. Selected previews also include an illustrative example. New in this release, a paraphrase library of 204 common academic phrases with 615 written rewordings sits at the top of the panel: select a phrase in your note and its rewordings are one click away.
+Argument Library 1.9.0 is a local desktop Obsidian plugin for finding writing patterns by section and purpose. It includes 326 bundled entries with usage guidance, a 95-headword word bank, a 204-phrase paraphrase library and an 860-template academic phrasebank. Version 1.9.0 adds paraphrasing ideas and Academic Word List frequency labels for word suggestions.
+
+Start with 60 free writing entries, personal templates and the free slice of 20 paraphrase phrases. Full access is $3/month or $30/year; eligible students, educators, contributors, reviewers and hardship cases can request a free license. Writing works offline, with online checks for the optional license.
+
+[Install from Obsidian Community plugins](https://community.obsidian.md/plugins/argument-library) · [Install and update instructions](#install) · [Free license policy](#free-licenses-comp-policy) · [Latest release](https://github.com/raiderj77/obsidian-argument-library/releases/tag/1.9.0)
+
+## Earlier release highlights
 
 New in 1.6.0: the panel is reorganized around your selection. Two lead actions sit at the top. Paraphrase matches the selected text against a bundled library of 204 common academic phrases in 15 functional categories (referring to other work, reporting and discussing results, defining terms, being cautious, signposting, and ten more), each with at least three written rewordings; picking one replaces the phrase in place, and a phrase inside a longer selection is replaced on its own, leaving the rest of the sentence untouched. A selection the library does not cover yet is answered honestly, with the existing paraphrase frames offered instead. Synonyms puts the whole word bank behind the selected word: every entry for that headword, across registers and groups, or the headwords that list it as an alternative, each swap decided per occurrence by you. The first 20 paraphrase phrases are free; the rest of the library follows the same unlock as the word bank, and a vesting snapshot taken while running 1.6.0 or later includes it. The panel can also move: a settings dropdown and a header toggle place it in the side panel or lowered at the bottom of the page, and the choice is remembered on the device. Importing your own writing is now the panel's labeled import action; an imported document can be opened as an ordinary note, and the lead actions work over imported text exactly as over any other note. Everything is offline; the paraphrase library is bundled data, not a service.
 
@@ -14,14 +20,26 @@ New in 1.3.0: the Classic Moves expansion adds 48 patterns, eight in each sectio
 
 New in 1.2.0: you can import your own reference documents and research papers (TXT, Markdown, Word .docx, and PDF with a text layer) into named libraries, and the same search box cross-references them while you write: matching passages from your own sources appear beside the bundled patterns, and inserting one names its source. See [Reference documents](#reference-documents-your-own-sources). Imported documents are your own materials: they are never gated by the subscription and are processed entirely on your device.
 
+## Free and full access
+
 The plugin is free with a starter library of 60 entries, 10 from each of the six sections it launched with, enough to write a full essay. A subscription unlocks all 326 entries, the word bank, the paraphrase library beyond its free slice of 20 phrases, the 860-template academic phrasebank added in 1.9.0 (organized by the sections of a research paper, from Introduction to Acknowledgements), and every new entry added while it is active; the library grows by at least 10 new entries every month. Also new in 1.9.0: Paraphrasing ideas reads your selected sentence, names what it is doing in the paper, and routes you to the phrasebank templates written for that job; and word suggestions carry Academic Word List frequency labels, so you can see which alternatives published writing reaches for most. Locked entries stay visible by title and guidance, so you can see exactly what the full library contains before paying. Your personal entries are never gated. Free licenses are available for students, educators, contributors, reviewers and hardship cases; see [Free licenses (comp policy)](#free-licenses-comp-policy).
 
 Two disclosures, stated plainly:
 
-- **Payment is required for full access.** The starter library, search, favorites and the personal library are free. The remaining 266 bundled entries, the word bank and the paraphrase library beyond its first 20 phrases require the subscription described below.
+- **Payment is required for full access.** The starter library, search, favorites and the personal library are free. The remaining 266 bundled entries, the word bank, the paraphrase library beyond its first 20 phrases and the 860-template academic phrasebank are part of the full-access unlock described below.
 - **Network use.** The plugin works offline, with one exception: if you enter a license key, the plugin contacts Polar (api.polar.sh) once to activate the key, and re-checks it occasionally when you happen to be online. That is the only network call the plugin ever makes. There is no telemetry, no analytics and no other remote service. A failed or unreachable re-check never locks anything; only a definitive answer from Polar (subscription cancelled and ended, key refunded, revoked or expired) re-locks the paid entries, and the starter library and your personal entries are never affected.
 
 ## Install
+
+Argument Library is available in Obsidian's Community plugins directory for desktop Obsidian 1.15.1 or later.
+
+1. Open **Settings → Community plugins**. If community plugins are restricted, enable them to continue (they run third-party code).
+2. Select **Browse**, search for **Argument Library**, then select **Install** on the matching plugin.
+3. Select **Enable**, open or create a Markdown note, and run **Argument Library: Open library** from the command palette. You can use the free starter library before buying anything.
+
+For updates, go to **Settings → Community plugins**, select **Check for updates**, then **Update** next to Argument Library. Keep your existing plugin data to retain personal work and any Legacy or vested access.
+
+### Manual installation (fallback)
 
 1. Open the vault’s configured settings directory. Its default name is `.obsidian`. If you changed the configuration folder in Obsidian, use that folder.
 2. Under `plugins`, create `argument-library`. Extract the three files from `release/argument-library.zip` directly into it. Alternatively, copy the prepared `release/argument-library` folder into `plugins`.
@@ -35,7 +53,7 @@ If you installed the free 1.0 release and update to a current release in place, 
 
 Subscribe for $3 a month, or $30 a year (two months free). While you are subscribed you get the full library and every new entry as it is added, at least 10 new entries every month. Subscribers can also request entries by topic or assignment type, and requests go to the front of the writing queue.
 
-1. Subscribe through the checkout link in **Settings → Argument Library → License**, or on this project's page. Checkout and payment are handled by Polar, which emails you a license key.
+1. In **Settings → Argument Library → License**, select **Open the checkout**. Checkout and payment are handled by Polar, which emails you a license key.
 2. In Obsidian, open **Settings → Argument Library → License**, paste the key and select **Activate**.
 3. The plugin validates the key with Polar once and stores it on this device. The full library is unlocked from then on, including offline.
 
@@ -105,13 +123,13 @@ Personal data lives in `<vault>/<configured settings directory>/plugins/argument
 
 In **Settings → Argument Library**, export the personal library or choose a JSON file to import. The export contains personal templates, favorite IDs and picker preferences, along with format and bundled-data versions. No editor snapshots are exported. Imports accept up to 2 MiB. Review additions, conflicts and unknown favorite IDs. Existing personal IDs are skipped unless you explicitly select replacement. Applying imports merges known favorites and adopts the imported preferences. Invalid imports leave stored data intact. Reference documents are not part of this export format: they are your source materials and stay in this device's data file.
 
-To uninstall, export personal work, disable the plugin, then remove its folder from the configured plugins directory. Removing that folder also removes its local personal data. To update, replace only the three installation files.
+To uninstall, export personal work, disable the plugin, then remove its folder from the configured plugins directory. Removing that folder also removes its local personal data. For a manual update, replace only the three installation files; leave `data.json` in place.
 
 ## Build and maintain
 
 Use npm with the supplied lockfile. Run `npm ci`, `npm test` and `npm run build`. Production runs TypeScript, bundles the source and creates the installation folder and ZIP; the ZIP is written by the build script itself, so no system `zip` executable is needed. `npm run dev` watches and rebuilds the root JavaScript bundle. See VERIFICATION.md for desktop test setup and limitations.
 
-The provisional plugin ID is `argument-library`. Keep it stable across releases. The minimum supported version is 1.15.1, the desktop host exercised in the compatibility checks. Mobile is unverified and the manifest restricts installation to desktop.
+The community plugin ID is `argument-library`. Keep it stable across releases. The minimum supported version is 1.15.1, the desktop host exercised in the compatibility checks. Mobile is unverified and the manifest restricts installation to desktop.
 
 - `main.ts` registers the commands, view, settings and lifecycle handlers.
 - `picker.ts` shares filtering, navigation, inert preview and actions across both surfaces.
