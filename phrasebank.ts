@@ -135,7 +135,7 @@ export function phrasebankLocked(a:{license?:unknown;vested?:ReadonlySet<string>
 }
 // The bracketed tokens standing in a body, in first-appearance order.
 function bodyTokens(body:string):string[]{
- return [...new Set(body.match(/\[[^\[\]\n]+\]/g)??[])];
+ return [...new Set(body.match(/\[[^[\]\n]+\]/g)??[])];
 }
 export function validatePhrasebank(entries:Entry[]){
  const seen=new Set<string>();
@@ -146,7 +146,7 @@ export function validatePhrasebank(entries:Entry[]){
   if(!PHRASEBANK_SECTIONS.some(s=>s.id===e.section))throw Error('Unknown phrasebank section: '+e.id);
   if(!Array.isArray(e.purposes)||!e.purposes.length||!e.purposes.every(p=>PHRASEBANK_PURPOSES.some(x=>x.id===p)))throw Error('Invalid phrasebank purposes: '+e.id);
   if(!Array.isArray(e.aliases)||!e.aliases.every(a=>typeof a==='string'))throw Error('Invalid phrasebank aliases: '+e.id);
-  if(!Array.isArray(e.placeholders)||!e.placeholders.every(p=>p&&/^\[[^\[\]\n]+\]$/.test(p.token)&&validText(p.label)&&(p.help===undefined||validText(p.help))))throw Error('Invalid phrasebank placeholder: '+e.id);
+  if(!Array.isArray(e.placeholders)||!e.placeholders.every(p=>p&&/^\[[^[\]\n]+\]$/.test(p.token)&&validText(p.label)&&(p.help===undefined||validText(p.help))))throw Error('Invalid phrasebank placeholder: '+e.id);
   if(JSON.stringify(e.placeholders.map(p=>p.token))!==JSON.stringify(bodyTokens(e.body)))throw Error('Phrasebank placeholders must cover the body tokens in order: '+e.id);
  }
 }
