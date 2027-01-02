@@ -1,10 +1,10 @@
 # Argument Library
 
-Argument Library 1.9.0 is a local desktop Obsidian plugin for finding writing patterns by section and purpose. It includes 326 bundled entries with usage guidance, a 95-headword word bank, a 204-phrase paraphrase library and an 860-template academic phrasebank. Version 1.9.0 adds paraphrasing ideas and Academic Word List frequency labels for word suggestions.
+Argument Library 1.9.1 is a local desktop Obsidian plugin for finding writing patterns by section and purpose. It includes 326 bundled entries with usage guidance, a 95-headword word bank, a 204-phrase paraphrase library and an 860-template academic phrasebank. Version 1.9.1 is a maintenance release answering the Obsidian directory review of 1.9.0: two unnecessary escape characters flagged in the review are removed from the phrasebank matching code. No entries, gating or behavior change; the library stays at 326 entries and the free starter library is unchanged. Version 1.9.0 added paraphrasing ideas and Academic Word List frequency labels for word suggestions.
 
 Start with 60 free writing entries, personal templates and the free slice of 20 paraphrase phrases. Full access is $3/month or $30/year; eligible students, educators, contributors, reviewers and hardship cases can request a free license. Writing works offline, with online checks for the optional license.
 
-[Install from Obsidian Community plugins](https://community.obsidian.md/plugins/argument-library) · [Install and update instructions](#install) · [Free license policy](#free-licenses-comp-policy) · [Latest release](https://github.com/raiderj77/obsidian-argument-library/releases/tag/1.9.0)
+[Install from Obsidian Community plugins](https://community.obsidian.md/plugins/argument-library) · [Install and update instructions](#install) · [Free license policy](#free-licenses-comp-policy) · [Latest release](https://github.com/raiderj77/obsidian-argument-library/releases/tag/1.9.1)
 
 ## Earlier release highlights
 
