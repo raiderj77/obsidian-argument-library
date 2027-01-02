@@ -55,7 +55,7 @@ Subscribe for $3 a month, or $30 a year (two months free). While you are subscri
 
 1. In **Settings → Argument Library → License**, select **Open the checkout**. Checkout and payment are handled by Polar, which emails you a license key.
 2. In Obsidian, open **Settings → Argument Library → License**, paste the key and select **Activate**.
-3. The plugin validates the key with Polar once and stores it on this device. The full library is unlocked from then on, including offline.
+3. The plugin activates the key with Polar, stores it on this device, and re-checks it occasionally when you are online. The full library is unlocked from then on, including offline.
 
 One license covers one person on their own computers.
 
